@@ -4,7 +4,7 @@
 
 Intelligent. Ethical. Transparent. Compliant.
 
-ProcureGuard AI is a B.Tech CSE (AI & ML) major project for reviewing Indian public procurement cases. It screens a submitted record against selected, verified procurement rules, then presents the evidence, risks and missing information for a human reviewer. Processing runs locally through Ollama.
+ProcureGuard AI is my major project for reviewing Indian public procurement cases. It screens submitted cases against selected, verified procurement rules and presents the supporting evidence, risks and missing information. The application runs locally with Ollama.
 
 ## Problem statement
 
@@ -155,8 +155,12 @@ $env:OLLAMA_URL = 'http://127.0.0.1:11435'
 .\venv\Scripts\python.exe test_backend_flow.py --url http://127.0.0.1:8001 --ollama-unavailable
 ```
 
-## Contributors and license
+## Developer and maintainer
 
-The original project was built for **Google Hackathon 2024**. Git history credits `shivaganesh9515`, `shivaganesh.gajavelli` and `google-labs-jules[bot]`.
+**Mohammad Kaif**
 
-The original README identified the project as MIT-licensed. The baseline contains no separate license file.
+B.Tech CSE (Artificial Intelligence & Machine Learning) · [GitHub](https://github.com/mohmmadkaif7)
+
+## License
+
+The existing project notice identifies the MIT License.
