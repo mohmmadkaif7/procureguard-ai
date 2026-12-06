@@ -1,330 +1,261 @@
 'use client'
 
-import { useState, useEffect, useRef } from 'react'
-import { Scale, AlertTriangle, CheckCircle, Loader2, Eye, Users, Shield, Building2, FileText, Gavel, PlusCircle } from 'lucide-react'
-import ConstitutionalScore from '@/components/ConstitutionalScore'
-import LiveDebate from '@/components/LiveDebate'
-import RiskHeatmap from '@/components/RiskHeatmap'
+import { useEffect, useRef, useState } from 'react'
+import { ArrowLeft, ArrowRight, FileCheck2, FilePlus2, FileText, Loader2, ShieldCheck } from 'lucide-react'
+import AssessmentReport from '@/components/AssessmentReport'
 import CaseInputForm from '@/components/CaseInputForm'
-import CrossExamine from '@/components/CrossExamine'
+import LiveDebate from '@/components/LiveDebate'
+import {
+  AGENTS, Agent, AgentState, AnalysisEvent, AnalysisResult, API_URL, METHODS, ProcurementCase,
+  PROJECT_TITLE, readResponse, TAGLINE,
+} from '@/components/procurement'
+
+const samples = [
+  { id: 'compliant', title: 'Competitive GeM tender', description: '₹15 lakh desktop computer purchase with a documented award process.' },
+  { id: 'violation', title: 'Restricted competition', description: '₹60 lakh equipment purchase through a limited tender outside GeM.' },
+  { id: 'emergency', title: 'Emergency sourcing', description: '₹85 lakh medical equipment purchase with an incomplete approval record.' },
+]
+
+const currency = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2 })
 
 export default function Home() {
-  const [selectedCase, setSelectedCase] = useState<any>(null)
+  const [selectedCase, setSelectedCase] = useState<ProcurementCase | null>(null)
   const [analyzing, setAnalyzing] = useState(false)
-  const [results, setResults] = useState<any>(null)
-  const [progressMessage, setProgressMessage] = useState("")
+  const [result, setResult] = useState<AnalysisResult | null>(null)
+  const [progressMessage, setProgressMessage] = useState('')
   const [inputMode, setInputMode] = useState(false)
+  const [error, setError] = useState('')
+  const [loadingSample, setLoadingSample] = useState<string | null>(null)
+  const [agentStatus, setAgentStatus] = useState<Partial<Record<Agent, AgentState>>>({})
+  const socket = useRef<WebSocket | null>(null)
+  const sampleRequest = useRef<AbortController | null>(null)
+  const report = useRef<HTMLDivElement>(null)
 
-  // State for Live Debate
-  const [agentStatus, setAgentStatus] = useState<any>({
-    transparency: 'idle',
-    equity: 'idle',
-    legality: 'idle',
-    accountability: 'idle',
-    social_justice: 'idle'
-  })
+  useEffect(() => () => {
+    const current = socket.current
+    socket.current = null
+    current?.close()
+    sampleRequest.current?.abort()
+  }, [])
 
-  const [agentMessages, setAgentMessages] = useState<any>({
-    transparency: '',
-    equity: '',
-    legality: '',
-    accountability: '',
-    social_justice: ''
-  })
-  
-  const wsRef = useRef<WebSocket | null>(null)
+  useEffect(() => {
+    if (result) report.current?.focus({ preventScroll: true })
+  }, [result])
 
-  const fetchSampleCase = async (type: 'violation' | 'compliant' | 'emergency') => {
+  function selectCase(caseData: ProcurementCase) {
+    setSelectedCase(caseData)
+    setResult(null)
+    setAgentStatus({})
+    setError('')
+    setInputMode(false)
+  }
+
+  function goHome() {
+    const current = socket.current
+    socket.current = null
+    current?.close()
+    sampleRequest.current?.abort()
+    setLoadingSample(null)
+    setAnalyzing(false)
+    setSelectedCase(null)
+    setInputMode(false)
+    setResult(null)
+    setError('')
+  }
+
+  async function fetchSample(id: string) {
+    if (sampleRequest.current) return
+    const controller = new AbortController()
+    sampleRequest.current = controller
+    setLoadingSample(id)
+    setError('')
     try {
-      const endpoints: Record<string, string> = {
-        violation: 'sample-case-violation',
-        compliant: 'sample-case-compliant',
-        emergency: 'sample-case-emergency'
-      }
-      const res = await fetch(`http://localhost:8000/${endpoints[type]}`)
-      const data = await res.json()
-      setSelectedCase(data)
-      setResults(null)
-      setAgentStatus({
-        transparency: 'idle',
-        equity: 'idle',
-        legality: 'idle',
-        accountability: 'idle',
-        social_justice: 'idle'
-      })
-    } catch (e) {
-      console.error("Failed to fetch sample case", e)
+      const response = await fetch(`${API_URL}/sample-case-${id}`, { signal: controller.signal })
+      selectCase(await readResponse<ProcurementCase>(response))
+    } catch (error) {
+      if (!controller.signal.aborted) setError(error instanceof TypeError
+        ? 'Cannot reach the backend. Start FastAPI and try again.' : (error as Error).message)
+    } finally {
+      sampleRequest.current = null
+      if (!controller.signal.aborted) setLoadingSample(null)
     }
   }
 
-  const startAnalysis = () => {
-    if (!selectedCase) return
+  function startAnalysis() {
+    if (!selectedCase || socket.current) return
     setAnalyzing(true)
-    setResults(null)
-    setProgressMessage("Initializing Constitutional Bench...")
-    
-    // Reset statuses
-    setAgentStatus({
-      transparency: 'idle',
-      equity: 'idle',
-      legality: 'idle',
-      accountability: 'idle',
-      social_justice: 'idle'
-    })
-    setAgentMessages({
-      transparency: '',
-      equity: '',
-      legality: '',
-      accountability: '',
-      social_justice: ''
-    })
+    setResult(null)
+    setError('')
+    setAgentStatus({})
+    setProgressMessage('Connecting to the assessment server…')
 
-    const ws = new WebSocket('ws://localhost:8000/ws/analyze')
-    wsRef.current = ws
+    let connection: WebSocket
+    try {
+      connection = new WebSocket(`${API_URL.replace(/^http/, 'ws')}/ws/analyze`)
+    } catch {
+      setError('The backend URL is invalid. Check the frontend configuration.')
+      setAnalyzing(false)
+      return
+    }
+    socket.current = connection
 
-    ws.onopen = () => {
-      ws.send(JSON.stringify(selectedCase))
+    function finish(message = '') {
+      if (socket.current !== connection) return
+      socket.current = null
+      setError(message)
+      setAnalyzing(false)
+      connection.close()
     }
 
-    ws.onmessage = (event) => {
-      const data = JSON.parse(event.data)
-      
-      if (data.status === 'info') {
-        setProgressMessage(data.message)
-      } else if (data.status === 'progress') {
-        setAgentStatus((prev: any) => ({
-          ...prev,
-          [data.agent]: data.state
-        }))
-        if (data.state === 'analyzing') {
-          setProgressMessage(`${data.agent.charAt(0).toUpperCase() + data.agent.slice(1)} Agent is analyzing...`)
+    connection.onopen = () => {
+      if (socket.current === connection) connection.send(JSON.stringify(selectedCase))
+    }
+    connection.onerror = () => finish('Cannot connect to the assessment server. Check that FastAPI is running and try again.')
+    connection.onclose = () => finish('The assessment connection closed early. Run the assessment again.')
+    connection.onmessage = event => {
+      if (socket.current !== connection) return
+      try {
+        const update: AnalysisEvent = JSON.parse(event.data)
+        switch (update.status) {
+          case 'info':
+            setProgressMessage(update.message)
+            break
+          case 'progress':
+            setAgentStatus(previous => ({ ...previous, [update.agent]: update.state }))
+            if (update.state === 'analyzing') setProgressMessage(`${AGENTS[update.agent]} evaluation is in progress.`)
+            if (update.state === 'failed') setProgressMessage(`${AGENTS[update.agent]} could not finish. ${update.message || ''}`)
+            break
+          case 'error':
+            finish(update.message?.trim() || 'The assessment could not finish. Check FastAPI and Ollama, then retry.')
+            break
+          case 'complete':
+            if (!update.result?.verdict || !update.result.agent_opinions) {
+              finish('The backend did not send a complete assessment report. Try again.')
+              break
+            }
+            setResult(update.result)
+            finish()
+            break
+          default:
+            finish('The backend sent an unexpected progress message. Reload the app and retry.')
         }
-      } else if (data.status === 'thought') {
-        // Update the "thought bubble" for the agent
-        setAgentMessages((prev: any) => ({
-          ...prev,
-          [data.agent]: data.message
-        }))
-      } else if (data.status === 'complete') {
-        setResults(data.result)
-        setAnalyzing(false)
-        ws.close()
-      } else if (data.status === 'error') {
-        console.error("WS Error:", data.message)
-        setAnalyzing(false)
-        ws.close()
+      } catch {
+        finish('The backend sent an unreadable assessment message. Try the review again.')
       }
-    }
-
-    ws.onclose = () => {
-      console.log("WS Disconnected")
     }
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 font-sans">
-      {/* Navbar */}
-      <nav className="bg-slate-900 text-white p-4 shadow-lg">
-        <div className="max-w-6xl mx-auto flex items-center gap-3">
-          <Scale className="w-8 h-8 text-amber-400" />
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight">NYAYA AI</h1>
-            <p className="text-xs text-slate-400">Constitutional Procurement Review System</p>
-          </div>
-        </div>
-      </nav>
+    <div className="min-h-screen">
+      <header className="border-b border-slate-800 bg-slate-900 text-white">
+        <nav aria-label="Main navigation" className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-8">
+          <button onClick={goHome} className="flex items-center gap-3 rounded-md text-left">
+            <span className="grid h-10 w-10 place-items-center rounded-xl bg-teal-400 text-slate-900"><ShieldCheck className="h-6 w-6" aria-hidden="true" /></span>
+            <span className="text-lg font-semibold tracking-tight">ProcureGuard AI</span>
+          </button>
+          {(selectedCase || inputMode) && <button onClick={goHome} className="text-sm font-medium text-slate-200 hover:text-teal-300 print:hidden">Workspace</button>}
+        </nav>
+      </header>
 
-      <main className="max-w-6xl mx-auto p-6">
-        
-        {inputMode ? (
+      <main className="mx-auto max-w-7xl px-4 pb-12 pt-6 sm:px-8 sm:pt-9">
+        {!selectedCase && !inputMode && (
+          <>
+            <section className="hero rounded-2xl px-6 py-9 text-white sm:px-10 sm:py-12">
+              <h1 className="max-w-3xl text-3xl font-semibold leading-tight tracking-tight sm:text-5xl">{PROJECT_TITLE}</h1>
+              <p className="mt-4 text-teal-200">{TAGLINE}</p>
+              <button onClick={() => { setInputMode(true); setError('') }} disabled={loadingSample !== null} className="mt-6 inline-flex items-center gap-2 rounded-lg bg-teal-500 px-4 py-2.5 text-sm font-semibold text-slate-900 hover:bg-teal-400 disabled:opacity-50">
+                <FilePlus2 className="h-4 w-4" aria-hidden="true" /> New assessment
+              </button>
+            </section>
+            <section aria-labelledby="sample-heading" className="mt-8">
+              <h2 id="sample-heading" className="mb-3 text-lg font-semibold">Sample cases</h2>
+              <div className="grid gap-4 md:grid-cols-3">
+                {samples.map(sample => (
+                  <button key={sample.id} onClick={() => fetchSample(sample.id)} disabled={loadingSample !== null} className="panel group flex flex-col items-start gap-3 p-5 text-left hover:border-teal-500 disabled:cursor-wait">
+                    <span className="icon-tile"><FileText className="h-5 w-5" aria-hidden="true" /></span>
+                    <span className="text-base font-semibold">{sample.title}</span>
+                    <span className="flex-1 text-sm leading-relaxed text-slate-600">{sample.description}</span>
+                    <span className="flex items-center gap-2 text-sm font-semibold text-teal-800">
+                      {loadingSample === sample.id ? 'Loading sample…' : 'Open sample'}
+                      {loadingSample === sample.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowRight className="h-4 w-4" />}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </section>
+            {error && <p className="error-message mt-4" role="alert">{error}</p>}
+          </>
+        )}
+
+        {inputMode && (
           <CaseInputForm
-            onSubmit={(data) => {
-              setSelectedCase(data)
-              setInputMode(false)
-            }}
+            initialCase={selectedCase}
+            onSubmit={selectCase}
             onCancel={() => setInputMode(false)}
           />
-        ) : !selectedCase ? (
-          <div className="py-12">
-            <h2 className="text-3xl font-bold text-center mb-8 text-slate-800">Select a Case to Review</h2>
-            <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 max-w-6xl mx-auto">
-              <button
-                onClick={() => fetchSampleCase('violation')}
-                className="group relative overflow-hidden rounded-2xl bg-white p-8 shadow-md hover:shadow-xl transition-all border-l-4 border-red-500 text-left"
-              >
-                <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition">
-                  <AlertTriangle className="w-24 h-24 text-red-500" />
-                </div>
-                <h3 className="text-xl font-bold text-slate-800 mb-2">Case A: The "Urgent" Purchase</h3>
-                <p className="text-slate-600 mb-4">₹50 Lakh computer supply contract awarded via Limited Tender.</p>
-                <span className="inline-flex items-center text-red-600 font-medium group-hover:translate-x-1 transition">
-                  Load Case <FileText className="w-4 h-4 ml-2" />
-                </span>
-              </button>
+        )}
 
-              <button
-                onClick={() => fetchSampleCase('compliant')}
-                className="group relative overflow-hidden rounded-2xl bg-white p-8 shadow-md hover:shadow-xl transition-all border-l-4 border-green-500 text-left"
-              >
-                <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition">
-                  <CheckCircle className="w-24 h-24 text-green-500" />
-                </div>
-                <h3 className="text-xl font-bold text-slate-800 mb-2">Case B: The Fair Tender</h3>
-                <p className="text-slate-600 mb-4">₹15 Lakh AMC contract with MSME preference applied.</p>
-                <span className="inline-flex items-center text-green-600 font-medium group-hover:translate-x-1 transition">
-                  Load Case <FileText className="w-4 h-4 ml-2" />
-                </span>
+        {selectedCase && !inputMode && (
+          <div className="grid items-start gap-5 lg:grid-cols-[17rem_minmax(0,1fr)] print:block">
+            <aside className="panel p-5">
+              <button onClick={goHome} className="mb-4 inline-flex items-center gap-2 text-sm font-medium text-teal-800 hover:underline print:hidden">
+                <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back to workspace
               </button>
-
-              <button
-                onClick={() => fetchSampleCase('emergency')}
-                className="group relative overflow-hidden rounded-2xl bg-white p-8 shadow-md hover:shadow-xl transition-all border-l-4 border-amber-500 text-left"
-              >
-                <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition">
-                  <Shield className="w-24 h-24 text-amber-500" />
-                </div>
-                <h3 className="text-xl font-bold text-slate-800 mb-2">Case C: Emergency Procurement</h3>
-                <p className="text-slate-600 mb-4">₹85 Lakh medical equipment via Single Source.</p>
-                <span className="inline-flex items-center text-amber-600 font-medium group-hover:translate-x-1 transition">
-                  Load Case <FileText className="w-4 h-4 ml-2" />
-                </span>
-              </button>
-
-              <button
-                onClick={() => setInputMode(true)}
-                className="group relative overflow-hidden rounded-2xl bg-white p-8 shadow-md hover:shadow-xl transition-all border-l-4 border-blue-500 text-left"
-              >
-                <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition">
-                  <PlusCircle className="w-24 h-24 text-blue-500" />
-                </div>
-                <h3 className="text-xl font-bold text-slate-800 mb-2">Upload Custom Case</h3>
-                <p className="text-slate-600 mb-4">Enter tender details manually or paste JSON for analysis.</p>
-                <span className="inline-flex items-center text-blue-600 font-medium group-hover:translate-x-1 transition">
-                  Create Case <PlusCircle className="w-4 h-4 ml-2" />
-                </span>
-              </button>
-            </div>
-          </div>
-        ) : (
-          <div className="grid lg:grid-cols-3 gap-8">
-            {/* Left Column: Case Details */}
-            <div className="lg:col-span-1 space-y-6">
-              <button 
-                onClick={() => { setSelectedCase(null); setResults(null); }}
-                className="text-sm text-slate-500 hover:text-slate-800 flex items-center gap-1"
-              >
-                ← Back to Selection
-              </button>
-
-              <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
-                <h3 className="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
-                  <FileText className="w-5 h-5 text-blue-600" />
-                  Case Details
-                </h3>
-                
-                <div className="space-y-4 text-sm">
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-500 uppercase">Tender ID</label>
-                    <div className="font-mono text-slate-700">{selectedCase.tender_id}</div>
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-500 uppercase">Title</label>
-                    <div className="text-slate-900 font-medium">{selectedCase.title}</div>
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-500 uppercase">Value</label>
-                    <div className="text-slate-900">₹{selectedCase.estimated_value.toLocaleString()}</div>
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-500 uppercase">Method</label>
-                    <div className="inline-block px-2 py-1 bg-slate-100 rounded text-slate-700 text-xs font-medium">
-                      {selectedCase.procurement_method}
-                    </div>
-                  </div>
-                </div>
-
-                {!analyzing && !results && (
-                  <button
-                    onClick={startAnalysis}
-                    className="w-full mt-6 bg-slate-900 text-white py-3 rounded-lg font-bold hover:bg-slate-800 transition flex items-center justify-center gap-2"
-                  >
-                    <Gavel className="w-5 h-5" />
-                    Start Constitutional Review
-                  </button>
+              <h1 className="break-words text-lg font-semibold">{selectedCase.title}</h1>
+              <p className="my-2 break-all font-mono text-xs text-slate-600">{selectedCase.tender_id}</p>
+              <dl className="grid gap-3 text-sm">
+                <div><dt className="text-slate-600">Department</dt><dd className="font-medium">{selectedCase.department}</dd></div>
+                <div><dt className="text-slate-600">Estimated value</dt><dd className="font-medium">{currency.format(selectedCase.estimated_value)}</dd></div>
+                <div><dt className="text-slate-600">Method</dt><dd className="font-medium">{METHODS[selectedCase.procurement_method]}</dd></div>
+                <div><dt className="text-slate-600">Bids submitted for review</dt><dd className="font-medium">{selectedCase.bids.length}</dd></div>
+              </dl>
+              <div className="mt-5 flex flex-col gap-2 print:hidden">
+                {analyzing ? (
+                  <button className="button-secondary" onClick={() => {
+                    const current = socket.current
+                    socket.current = null
+                    current?.close()
+                    setAnalyzing(false)
+                    setAgentStatus({})
+                  }}>Cancel assessment</button>
+                ) : (
+                  <>
+                    <button className="button-primary" onClick={startAnalysis}>
+                      <FileCheck2 className="h-4 w-4" aria-hidden="true" /> {result || error ? 'Run assessment again' : 'Run assessment'}
+                    </button>
+                    <button className="button-secondary" onClick={() => { setInputMode(true); setError('') }}>Edit case details</button>
+                  </>
                 )}
               </div>
-            </div>
+            </aside>
 
-            {/* Right Column: Analysis */}
-            <div className="lg:col-span-2">
-              {analyzing && !results && (
-                <div className="space-y-4">
-                  <h3 className="text-xl font-bold text-slate-800 text-center animate-pulse">{progressMessage}</h3>
-                  <LiveDebate
-                    agentStatus={agentStatus}
-                    agentMessages={agentMessages}
-                  />
-                </div>
+            <div ref={report} tabIndex={-1} className="min-w-0 outline-none">
+              {error && <div className="error-message mb-4" role="alert">{error}</div>}
+              {analyzing && (
+                <section className="panel p-5 sm:p-6" aria-busy="true">
+                  <h2 className="text-xl font-semibold">Assessment in progress</h2>
+                  <p role="status" className="my-3 flex items-center gap-2 text-sm text-slate-700">
+                    <Loader2 className="h-4 w-4 shrink-0 animate-spin text-teal-700" aria-hidden="true" /> {progressMessage}
+                  </p>
+                  <p className="mb-4 text-sm text-slate-600">The agents use the local Ollama model one call at a time. A review can take several minutes.</p>
+                  <LiveDebate agentStatus={agentStatus} />
+                </section>
               )}
-
-              {results && (
-                <div className="space-y-6">
-                  {/* Verdict Banner */}
-                  <div className={`rounded-xl p-6 text-white shadow-lg ${
-                    results.verdict.verdict === 'APPROVE' ? 'bg-gradient-to-r from-green-600 to-emerald-600' :
-                    results.verdict.verdict === 'REJECT' ? 'bg-gradient-to-r from-red-600 to-rose-600' :
-                    'bg-gradient-to-r from-amber-500 to-orange-500'
-                  }`}>
-                    <div className="flex items-start justify-between">
-                      <div>
-                        <h2 className="text-3xl font-bold mb-1">{results.verdict.verdict}</h2>
-                        <p className="opacity-90 text-lg">Constitutional Bench Verdict</p>
-                      </div>
-                      <div className="bg-white/20 px-4 py-2 rounded-lg backdrop-blur-sm">
-                        <div className="text-3xl font-bold">{results.verdict.constitutional_score}</div>
-                        <div className="text-xs uppercase tracking-wider opacity-80">Score</div>
-                      </div>
-                    </div>
-                    <div className="mt-6 bg-black/10 p-4 rounded-lg">
-                      <p className="font-medium">🏛️ Citizen Summary</p>
-                      <p className="opacity-90 mt-1">{results.verdict.citizen_summary}</p>
-                    </div>
-                  </div>
-
-                  {/* Heatmap & Score */}
-                  <div className="grid md:grid-cols-2 gap-6 h-auto">
-                     <ConstitutionalScore score={results.verdict.constitutional_score} />
-                     <RiskHeatmap opinions={results.agent_opinions} />
-                  </div>
-
-                  {/* Cross Examination */}
-                  <CrossExamine caseData={selectedCase} results={results} />
-
-                  {/* Final Agent Grid (Live Debate Style but static) */}
-                  <div className="mt-8">
-                    <h4 className="font-bold text-slate-800 mb-4 flex items-center gap-2">
-                      <Users className="w-5 h-5" /> Agent Opinions
-                    </h4>
-                    <LiveDebate
-                      agentStatus={{
-                        transparency: 'completed',
-                        equity: 'completed',
-                        legality: 'completed',
-                        accountability: 'completed',
-                        social_justice: 'completed'
-                      }}
-                      agentMessages={{
-                        transparency: '', equity: '', legality: '', accountability: '', social_justice: ''
-                      }}
-                      results={results}
-                    />
-                  </div>
+              {result && <AssessmentReport result={result} caseData={selectedCase} />}
+              {!analyzing && !result && !error && (
+                <div className="panel flex items-start gap-3 p-5">
+                  <span className="icon-tile"><FileCheck2 className="h-5 w-5" aria-hidden="true" /></span>
+                  <div><h2 className="font-semibold">Ready for assessment</h2><p className="mt-1 text-sm text-slate-600">Check the case details, then run the assessment.</p></div>
                 </div>
               )}
             </div>
           </div>
         )}
       </main>
+
+      <footer className="border-t border-slate-200 px-4 py-5 text-center text-sm text-slate-600">
+        ProcureGuard AI supports procurement reviews. Authorized officials and legal professionals retain responsibility for procurement decisions.
+      </footer>
     </div>
   )
 }

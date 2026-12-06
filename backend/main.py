@@ -1,363 +1,254 @@
-from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
-from fastapi.middleware.cors import CORSMiddleware
 import asyncio
 import json
-import time
-import random
+import logging
+from collections.abc import Awaitable, Callable
 
-from models.schemas import ProcurementCase, AnalysisResult, ParseTenderRequest, ChatRequest, ChatResponse
+from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
+from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from pydantic import ValidationError
+
+from agents.assessment import AGENT_LABELS, build_verdict, check_evidence
 from agents.prompts import (
-    MASTER_SYSTEM_PROMPT,
-    TRANSPARENCY_AGENT_PROMPT,
-    EQUITY_AGENT_PROMPT,
-    LEGALITY_AGENT_PROMPT,
-    ACCOUNTABILITY_AGENT_PROMPT,
-    SOCIAL_JUSTICE_AGENT_PROMPT,
-    CHIEF_JUSTICE_PROMPT,
-    TENDER_PARSER_PROMPT,
-    BENCH_CHAT_PROMPT
+    ACCOUNTABILITY_AGENT_PROMPT, BENCH_CHAT_PROMPT, CHIEF_JUSTICE_PROMPT, EQUITY_AGENT_PROMPT,
+    LEGALITY_AGENT_PROMPT, MASTER_SYSTEM_PROMPT, SOCIAL_JUSTICE_AGENT_PROMPT,
+    TENDER_PARSER_PROMPT, TRANSPARENCY_AGENT_PROMPT,
+)
+from config import APP_NAME, PROJECT_TITLE, settings
+from models.schemas import (
+    AgentEvaluation, AgentOpinion, AnalysisResult, ChatRequest, ChatResponse, ParseTenderRequest,
+    ProcurementCase, Synthesis, TenderExtraction,
 )
 from rag.knowledge_base import get_relevant_rules
-from utils.llm_client import call_ollama, parse_json_response
+from samples import SAMPLES
+from utils.llm_client import OllamaError, call_ollama, check_ollama, generate_structured
 
-app = FastAPI(title="Nyaya AI", version="1.0.0")
-
+logger = logging.getLogger(__name__)
+app = FastAPI(title=APP_NAME, description=PROJECT_TITLE, version="1.1.0")
 app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_methods=["*"],
-    allow_headers=["*"],
+    CORSMiddleware, allow_origins=settings.frontend_origins, allow_methods=["*"], allow_headers=["*"]
 )
 
-def format_case(case: ProcurementCase) -> str:
-    """Format case for LLM analysis"""
-    bids = "\n".join([
-        f"- {b.vendor_name}: ₹{b.bid_amount:,.0f} ({'MSME' if b.is_msme else 'Non-MSME'})"
-        for b in case.bids
-    ])
-    
-    return f"""
-TENDER: {case.tender_id}
-TITLE: {case.title}
-DEPARTMENT: {case.department}
-VALUE: ₹{case.estimated_value:,.0f}
-METHOD: {case.procurement_method.value}
-PUBLICATION: {case.publication_date}
-BID OPENING: {case.bid_opening_date}
+AGENTS = {
+    "transparency": (TRANSPARENCY_AGENT_PROMPT, {"gfr_144", "article_19", "gfr_161", "gfr_162"}),
+    "equity": (EQUITY_AGENT_PROMPT, {"gfr_144", "article_14", "gfr_153", "mse_policy"}),
+    "legality": (LEGALITY_AGENT_PROMPT, {"gfr_149", "gfr_154_155", "gfr_161", "gfr_162", "gfr_166"}),
+    "accountability": (ACCOUNTABILITY_AGENT_PROMPT, {"gfr_144", "gfr_166"}),
+    "social_justice": (SOCIAL_JUSTICE_AGENT_PROMPT, {"article_48a"}),
+}
+Progress = Callable[[dict], Awaitable[None]]
 
-BIDS RECEIVED:
-{bids}
 
-SELECTED: {case.selected_vendor}
-REASON: {case.selection_reason}
+@app.exception_handler(RequestValidationError)
+async def validation_error(_request, exc: RequestValidationError):
+    # Validation errors can contain submitted values that JSON cannot serialize.
+    details = [{key: error[key] for key in ("loc", "msg", "type")} for error in exc.errors()]
+    return JSONResponse(status_code=422, content={"detail": details})
 
-DOCUMENTS: {', '.join(case.documents_available)}
-"""
 
-async def run_agent(case: ProcurementCase, agent_prompt: str, context: str) -> dict:
-    """Run a single agent analysis"""
-    case_text = format_case(case)
-    
-    prompt = f"""
-{MASTER_SYSTEM_PROMPT}
+async def no_progress(event: dict) -> None:
+    pass
 
-{agent_prompt}
 
-LEGAL CONTEXT:
-{context}
+async def assess(case: ProcurementCase, progress: Progress = no_progress) -> AnalysisResult:
+    await progress({"status": "info", "message": "Checking local model availability."})
+    await check_ollama()
+    references = get_relevant_rules(case)
+    evidence = check_evidence(case)
+    case_context = case.model_dump_json(exclude_none=True, exclude_defaults=True)
+    rules_result = [finding.message for finding in evidence.violations] + evidence.missing
+    opinions = {}
+    failures = {}
+    for name, (role, source_ids) in AGENTS.items():
+        await progress({"status": "progress", "agent": name, "state": "analyzing"})
+        try:
+            sources = "\n".join(ref.summary for ref in references if ref.id in source_ids)
+            prompt = f"Declared case: {case_context}\n\nSources in your remit:\n{sources}"
+            if name == "legality":
+                prompt += f"\nAutomated issues (empty means none): {json.dumps(rules_result, ensure_ascii=False)}"
+            evaluation = await generate_structured(AgentEvaluation, prompt, MASTER_SYSTEM_PROMPT + "\n\n" + role)
+            opinions[name] = AgentOpinion.from_evaluation(name, evaluation)
+        except OllamaError as exc:
+            logger.warning("Agent %s failed (%s)", name, exc.code)
+            failures[name] = str(exc)
+            await progress({"status": "progress", "agent": name, "state": "failed", "message": str(exc)})
+        else:
+            await progress({"status": "progress", "agent": name, "state": "completed"})
 
-CASE TO ANALYZE:
-{case_text}
+    name = "decision_synthesis"
+    synthesis = None
+    verdict = build_verdict(evidence, opinions, failures)
+    if opinions:
+        await progress({"status": "progress", "agent": name, "state": "analyzing"})
+        prompt = {
+            "screening": verdict.model_dump(),
+            "opinions": [opinion.model_dump() for opinion in opinions.values()],
+        }
+        try:
+            synthesis = await generate_structured(Synthesis, json.dumps(prompt, ensure_ascii=False), CHIEF_JUSTICE_PROMPT)
+        except OllamaError as exc:
+            logger.warning("Decision synthesis failed (%s)", exc.code)
+            failures[name] = str(exc)
+            verdict = build_verdict(evidence, opinions, failures)
+            await progress({"status": "progress", "agent": name, "state": "failed", "message": str(exc)})
+        else:
+            await progress({"status": "progress", "agent": name, "state": "completed"})
+    else:
+        failures[name] = "Decision synthesis could not start because no specialist evaluation finished."
+        await progress({"status": "progress", "agent": name, "state": "failed", "message": failures[name]})
 
-Analyze and respond in JSON only.
-"""
-    
-    response = await call_ollama(prompt)
-    return parse_json_response(response)
+    return AnalysisResult(
+        case_id=case.tender_id, agent_opinions=opinions, verdict=verdict, failed_agents=failures,
+        regulatory_references=references, synthesis=synthesis,
+    )
+
 
 @app.get("/")
 def root():
-    return {"name": "Nyaya AI", "status": "running"}
+    return {"name": APP_NAME, "project": PROJECT_TITLE, "status": "running"}
+
 
 @app.get("/health")
 async def health():
     try:
-        import httpx
-        async with httpx.AsyncClient(timeout=5.0) as client:
-            r = await client.get("http://localhost:11434/api/tags")
-            return {"status": "healthy", "llm": "connected"}
-    except:
-        return {"status": "unhealthy", "llm": "disconnected"}
+        await check_ollama()
+    except OllamaError as exc:
+        return JSONResponse(
+            status_code=503, content={"status": "unhealthy", "llm": exc.code, "message": str(exc)}
+        )
+    return {"status": "healthy", "llm": "connected", "model": settings.MODEL_NAME}
+
+
+@app.post("/validate_case", response_model=ProcurementCase)
+def validate_case(case: ProcurementCase):
+    return case
+
 
 @app.post("/analyze", response_model=AnalysisResult)
 async def analyze_case(case: ProcurementCase):
-    """Full constitutional analysis (REST)"""
-    
-    # Get relevant legal context
-    context = get_relevant_rules(case.estimated_value, case.procurement_method.value)
-    
-    # Run all agents in parallel
-    transparency, equity, legality, accountability, social_justice = await asyncio.gather(
-        run_agent(case, TRANSPARENCY_AGENT_PROMPT, context),
-        run_agent(case, EQUITY_AGENT_PROMPT, context),
-        run_agent(case, LEGALITY_AGENT_PROMPT, context),
-        run_agent(case, ACCOUNTABILITY_AGENT_PROMPT, context),
-        run_agent(case, SOCIAL_JUSTICE_AGENT_PROMPT, context)
-    )
-    
-    # Chief Justice verdict
-    verdict_prompt = f"""
-{CHIEF_JUSTICE_PROMPT}
+    try:
+        return await assess(case)
+    except OllamaError as exc:
+        raise HTTPException(status_code=exc.http_status, detail=str(exc)) from exc
 
-{format_case(case)}
-
-AGENT OPINIONS:
-Transparency: {json.dumps(transparency)}
-Equity: {json.dumps(equity)}
-Legality: {json.dumps(legality)}
-Accountability: {json.dumps(accountability)}
-Social Justice: {json.dumps(social_justice)}
-
-Synthesize final verdict in JSON.
-"""
-    
-    verdict_response = await call_ollama(verdict_prompt)
-    verdict = parse_json_response(verdict_response)
-    
-    return {
-        "case_id": case.tender_id,
-        "agent_opinions": {
-            "transparency": transparency,
-            "equity": equity,
-            "legality": legality,
-            "accountability": accountability,
-            "social_justice": social_justice
-        },
-        "verdict": verdict
-    }
 
 @app.websocket("/ws/analyze")
 async def websocket_analyze(websocket: WebSocket):
+    origin = websocket.headers.get("origin")
+    if origin and origin not in settings.frontend_origins:
+        await websocket.close(code=1008)
+        return
     await websocket.accept()
     try:
-        data = await websocket.receive_text()
-        case_dict = json.loads(data)
-        case = ProcurementCase(**case_dict)
-        
-        await websocket.send_json({"status": "info", "message": "Case received. Initializing Constitutional Bench..."})
-        await asyncio.sleep(1)
+        message = await asyncio.wait_for(websocket.receive(), timeout=15)
+        if message["type"] == "websocket.disconnect":
+            return
+        raw = message.get("text")
+        if raw is None:
+            await websocket_error(websocket, "invalid_case", "Send the procurement case as a JSON text message.")
+            return
+        case = ProcurementCase.model_validate_json(raw)
+        analysis = asyncio.create_task(assess(case, websocket.send_json))
+        disconnect = asyncio.create_task(wait_for_disconnect(websocket))
+        try:
+            done, _ = await asyncio.wait({analysis, disconnect}, return_when=asyncio.FIRST_COMPLETED)
+            if disconnect in done:
+                return
+            result = analysis.result()
+        finally:
+            for task in (analysis, disconnect):
+                if not task.done():
+                    task.cancel()
+            await asyncio.gather(analysis, disconnect, return_exceptions=True)
+        await websocket.send_json({"status": "complete", "result": result.model_dump(mode="json")})
+        await websocket.close()
+    except (WebSocketDisconnect, OSError):
+        logger.info("Procurement review WebSocket disconnected")
+    except ValidationError as exc:
+        error = exc.errors(include_input=False, include_url=False, include_context=False)[0]
+        location = ".".join(map(str, error["loc"]))
+        message = f"Invalid case input ({location}). {error['msg']}" if location else error["msg"]
+        await websocket_error(websocket, "invalid_case", message)
+    except TimeoutError:
+        await websocket_error(websocket, "case_timeout", "The server did not receive a case in time.")
+    except OllamaError as exc:
+        await websocket_error(websocket, exc.code, str(exc))
+    except Exception:
+        logger.exception("Unexpected procurement WebSocket error")
+        await websocket_error(websocket, "analysis_error", "Analysis could not finish. Check the backend log and retry.")
 
-        # Get Context
-        await websocket.send_json({"status": "info", "message": "Retrieving GFR 2017 Rules & Constitutional Articles..."})
-        context = get_relevant_rules(case.estimated_value, case.procurement_method.value)
-        await asyncio.sleep(1)
 
-        # Run Agents Sequentially for dramatic effect (or parallel with updates)
-        # Parallel is better for speed, but sequential is better for "progress" demo
-        # Let's do parallel but report start/finish
-        
-        await websocket.send_json({"status": "info", "message": "Summoning 4 AI Agents..."})
-        
-        # Define wrapper to report progress
-        async def run_agent_with_progress(name, prompt):
-            await websocket.send_json({"status": "progress", "agent": name, "state": "analyzing"})
+async def wait_for_disconnect(websocket: WebSocket) -> None:
+    while (await websocket.receive())["type"] != "websocket.disconnect":
+        pass
 
-            # Simulated "Thinking" steps for better UX
-            thinking_steps = {
-                "transparency": [
-                    "Scanning tender document...",
-                    "Verifying publication date...",
-                    "Checking for missing evaluation reports..."
-                ],
-                "equity": [
-                    "Analyzing MSME status...",
-                    "Calculating price bands...",
-                    "Checking for bid rigging patterns..."
-                ],
-                "legality": [
-                    "Cross-referencing GFR Rule 144...",
-                    "Validating contract clauses...",
-                    "Checking procurement method thresholds..."
-                ],
-                "accountability": [
-                    "Tracing approval chain...",
-                    "Verifying signatory authority...",
-                    "Checking audit trail..."
-                ],
-                "social_justice": [
-                    "Checking Minimum Wages Act compliance...",
-                    "Reviewing environmental impact...",
-                    "Verifying SC/ST sub-quota..."
-                ]
-            }
 
-            # Send initial thought
-            steps = thinking_steps.get(name, ["Analyzing..."])
-            for step in steps:
-                await websocket.send_json({"status": "thought", "agent": name, "message": step})
-                await asyncio.sleep(random.uniform(0.5, 1.0)) # Simulate work
+async def websocket_error(websocket: WebSocket, code: str, message: str) -> None:
+    try:
+        await websocket.send_json({"status": "error", "code": code, "message": message})
+        await websocket.close()
+    except (WebSocketDisconnect, OSError):
+        logger.info("Client disconnected before the error could be delivered (%s)", code)
 
-            result = await run_agent(case, prompt, context)
-            await websocket.send_json({"status": "progress", "agent": name, "state": "completed", "result": result})
-            return result
 
-        # Run agents
-        results = await asyncio.gather(
-            run_agent_with_progress("transparency", TRANSPARENCY_AGENT_PROMPT),
-            run_agent_with_progress("equity", EQUITY_AGENT_PROMPT),
-            run_agent_with_progress("legality", LEGALITY_AGENT_PROMPT),
-            run_agent_with_progress("accountability", ACCOUNTABILITY_AGENT_PROMPT),
-            run_agent_with_progress("social_justice", SOCIAL_JUSTICE_AGENT_PROMPT)
-        )
-        
-        transparency, equity, legality, accountability, social_justice = results
-
-        # Chief Justice
-        await websocket.send_json({"status": "info", "message": "Chief Justice is deliberating on the verdict..."})
-        
-        verdict_prompt = f"""
-{CHIEF_JUSTICE_PROMPT}
-
-{format_case(case)}
-
-AGENT OPINIONS:
-Transparency: {json.dumps(transparency)}
-Equity: {json.dumps(equity)}
-Legality: {json.dumps(legality)}
-Accountability: {json.dumps(accountability)}
-Social Justice: {json.dumps(social_justice)}
-
-Synthesize final verdict in JSON.
-"""
-        verdict_response = await call_ollama(verdict_prompt)
-        verdict = parse_json_response(verdict_response)
-        
-        final_result = {
-            "case_id": case.tender_id,
-            "agent_opinions": {
-                "transparency": transparency,
-                "equity": equity,
-                "legality": legality,
-                "accountability": accountability,
-                "social_justice": social_justice
-            },
-            "verdict": verdict
-        }
-        
-        await websocket.send_json({"status": "complete", "result": final_result})
-        
-    except WebSocketDisconnect:
-        print("Client disconnected")
-    except Exception as e:
-        await websocket.send_json({"status": "error", "message": str(e)})
-
-@app.get("/sample-case-violation")
+@app.get("/sample-case-violation", response_model=ProcurementCase)
 def sample_case_violation():
-    """Return sample case with violations (REJECT)"""
-    return {
-        "tender_id": "TENDER-2024-001",
-        "title": "Supply of Computer Equipment for Government Schools",
-        "department": "Department of Education",
-        "estimated_value": 5000000,
-        "procurement_method": "limited_tender",
-        "publication_date": "2024-01-15",
-        "bid_opening_date": "2024-01-25",
-        "bids": [
-            {"vendor_name": "ABC Technologies", "bid_amount": 4800000, "is_msme": False, "technical_score": 85},
-            {"vendor_name": "XYZ Computers", "bid_amount": 5100000, "is_msme": True, "technical_score": 82}
-        ],
-        "selected_vendor": "ABC Technologies",
-        "selection_reason": "Lowest bid",
-        "documents_available": ["Tender Notice"]
-    }
+    return SAMPLES["violation"]
 
-@app.get("/sample-case-compliant")
+
+@app.get("/sample-case-compliant", response_model=ProcurementCase)
 def sample_case_compliant():
-    """Return compliant sample case (APPROVE)"""
-    return {
-        "tender_id": "TENDER-2024-002",
-        "title": "Annual Maintenance Contract for Office Equipment",
-        "department": "Ministry of Finance",
-        "estimated_value": 1500000,
-        "procurement_method": "limited_tender",
-        "publication_date": "2024-02-01",
-        "bid_opening_date": "2024-02-20",
-        "bids": [
-            {"vendor_name": "ServicePro Systems", "bid_amount": 1400000, "is_msme": True, "technical_score": 88},
-            {"vendor_name": "TechCare Solutions", "bid_amount": 1550000, "is_msme": False, "technical_score": 90}
-        ],
-        "selected_vendor": "ServicePro Systems",
-        "selection_reason": "L1 Bidder and MSME",
-        "documents_available": ["Tender Notice", "Technical Evaluation Report", "Financial Bid Summary", "Committee Approval"]
-    }
+    return SAMPLES["compliant"]
 
-@app.get("/sample-case-emergency")
+
+@app.get("/sample-case-emergency", response_model=ProcurementCase)
 def sample_case_emergency():
-    """Return emergency single-source case (CONDITIONAL/REVIEW)"""
-    return {
-        "tender_id": "TENDER-2024-003",
-        "title": "Emergency Medical Equipment Procurement - COVID Ward",
-        "department": "Ministry of Health",
-        "estimated_value": 8500000,
-        "procurement_method": "single_source",
-        "publication_date": "2024-03-10",
-        "bid_opening_date": "2024-03-12",
-        "bids": [
-            {"vendor_name": "MediCorp India", "bid_amount": 8200000, "is_msme": False, "technical_score": 92}
-        ],
-        "selected_vendor": "MediCorp India",
-        "selection_reason": "Emergency procurement - only certified supplier",
-        "documents_available": ["Emergency Declaration", "Sole Supplier Certificate", "Tender Notice"]
-    }
+    return SAMPLES["emergency"]
+
 
 @app.post("/parse_tender", response_model=ProcurementCase)
 async def parse_tender(request: ParseTenderRequest):
-    """Parse raw tender text into structured JSON"""
-    prompt = f"""
-{TENDER_PARSER_PROMPT}
+    try:
+        await check_ollama()
+        # Permit the extractor to return null when the document lacks required facts.
+        extracted = await generate_structured(TenderExtraction, request.text, TENDER_PARSER_PROMPT, max_tokens=640)
+        return ProcurementCase.model_validate(extracted.model_dump(exclude_none=True))
+    except ValidationError as exc:
+        fields = ", ".join(".".join(map(str, error["loc"])).replace("_", " ") for error in exc.errors())
+        detail = f"Check these extracted fields in the manual form: {fields}." if fields else (
+            "The extracted dates are inconsistent. Check the tender dates and use the manual form."
+        )
+        raise HTTPException(status_code=422, detail=detail) from exc
+    except OllamaError as exc:
+        raise HTTPException(status_code=exc.http_status, detail=str(exc)) from exc
 
-RAW TENDER TEXT:
-{request.text}
-"""
-    response = await call_ollama(prompt)
-    parsed = parse_json_response(response)
-
-    # Basic validation/cleanup if needed
-    if "error" in parsed:
-        raise HTTPException(status_code=400, detail="Failed to parse tender text")
-
-    return parsed
 
 @app.post("/ask_bench", response_model=ChatResponse)
 async def ask_bench(request: ChatRequest):
-    """Chat with the Constitutional Bench about a specific verdict"""
-
-    context = f"""
-CASE ID: {request.case_data.tender_id}
-TITLE: {request.case_data.title}
-VERDICT: {request.verdict_data.verdict.verdict}
-SCORE: {request.verdict_data.verdict.constitutional_score}
-
-AGENT OPINIONS:
-{json.dumps(request.verdict_data.agent_opinions, indent=2)}
-
-CITIZEN SUMMARY:
-{request.verdict_data.verdict.citizen_summary}
-"""
-
-    prompt = f"""
-{BENCH_CHAT_PROMPT}
-
-CASE CONTEXT:
-{context}
-
-USER QUESTION:
-{request.question}
-"""
-
-    answer = await call_ollama(prompt)
+    if request.case_data.tender_id != request.verdict_data.case_id:
+        raise HTTPException(status_code=422, detail="The assessment and tender IDs must match.")
+    report = request.verdict_data
+    context = {
+        "case": request.case_data.model_dump(mode="json", exclude_none=True),
+        "assessment": report.verdict.model_dump(),
+        "agent_findings": {
+            name: {"evidence": opinion.evidence, "score": opinion.score}
+            for name, opinion in report.agent_opinions.items()
+        },
+        "sources": {
+            ref.id: f"{ref.title}. {ref.summary}" for ref in get_relevant_rules(request.case_data)
+        },
+        "question": request.question,
+    }
+    try:
+        answer = await call_ollama(json.dumps(context, ensure_ascii=False), BENCH_CHAT_PROMPT)
+    except OllamaError as exc:
+        raise HTTPException(status_code=exc.http_status, detail=str(exc)) from exc
     return {"answer": answer}
+
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=8000)
+
+    uvicorn.run(app, host="127.0.0.1", port=8000)

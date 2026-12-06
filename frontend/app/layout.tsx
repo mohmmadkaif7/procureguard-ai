@@ -1,21 +1,16 @@
-import "./globals.css";
-import { Inter } from "next/font/google";
+import type { Metadata } from 'next'
+import { PROJECT_TITLE, TAGLINE } from '@/components/procurement'
+import './globals.css'
 
-const inter = Inter({ subsets: ["latin"] });
+export const metadata: Metadata = {
+  title: `ProcureGuard AI | ${PROJECT_TITLE}`,
+  description: TAGLINE,
+}
 
-export const metadata = {
-  title: "Nyaya AI - Constitutional Court",
-  description: "AI-powered government procurement review",
-};
-
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <body className={inter.className}>{children}</body>
+    <html lang="en-IN">
+      <body>{children}</body>
     </html>
-  );
+  )
 }

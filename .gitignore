@@ -1,9 +1,51 @@
+# Dependencies and environments
 node_modules/
 venv/
-.env
+.venv/
+
+# Build output and caches
+.next/
+.next-dev/
+.next-build/
+out/
+build/
+dist/
+coverage/
+.turbo/
+.cache/
 __pycache__/
+*.py[cod]
+.pytest_cache/
+*.tsbuildinfo
+chroma_db/
+
+# Downloaded models
+.ollama/
+ollama-models/
+*.gguf
+*.ggml
+*.safetensors
+*.onnx
+*.pt
+*.pth
+*.ckpt
+pytorch_model*.bin
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Editor, logs and temporary files
 .DS_Store
 .idea/
 .vscode/
+logs/
 *.log
-frontend/.next/
+*.log.*
+.tmp/
+tmp/
+*.tmp
+*.temp

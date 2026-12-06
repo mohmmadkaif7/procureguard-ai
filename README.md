@@ -1,272 +1,162 @@
-# ⚖️ Nyaya AI - Constitutional Procurement Review System
+# ProcureGuard AI
 
-<div align="center">
+**Multi-Agent AI Framework for Ethical and Legally Compliant Procurement**
 
-![Nyaya AI Banner](https://img.shields.io/badge/AI-Constitutional_Review-blue?style=for-the-badge&logo=scale)
-![Python](https://img.shields.io/badge/Python-3.10+-green?style=flat-square&logo=python)
-![Next.js](https://img.shields.io/badge/Next.js-15-black?style=flat-square&logo=next.js)
-![Ollama](https://img.shields.io/badge/Ollama-Local_LLM-purple?style=flat-square)
+Intelligent. Ethical. Transparent. Compliant.
 
-**AI-powered system for reviewing Indian government procurement decisions against constitutional principles and GFR 2017 rules**
+ProcureGuard AI is a B.Tech CSE (AI & ML) major project for reviewing Indian public procurement cases. It screens a submitted record against selected, verified procurement rules, then presents the evidence, risks and missing information for a human reviewer. Processing runs locally through Ollama.
 
-[Demo](#demo) • [Architecture](#architecture) • [Setup](#quick-start) • [How It Works](#how-it-works)
+## Problem statement
 
-</div>
+Procurement decisions rely on records spread across tender notices, bid evaluations and approvals. Reviewers need a consistent way to spot gaps, explain vendor selection and check whether the selected purchasing route warrants escalation. ProcureGuard AI brings these checks into a single review and links the relevant official sources.
 
----
+## Features
 
-## 🎯 Problem Statement
+- Three fictional samples covering a competitive GeM tender, restricted competition and emergency sourcing.
+- Manual entry, validated JSON import and AI extraction from pasted tender text.
+- Live progress for five specialists and the Decision Synthesis agent.
+- A screening result with agent evidence, mandatory violations, source references, selected risks, missing information and next actions.
+- Follow-up questions about the report and a print layout that can be saved as a PDF from the browser.
 
-Government procurement in India is a ₹6+ Lakh Crore annual process, but:
+## Architecture
 
-- **Lack of transparency** in vendor selection
-- **MSME preferences ignored** despite legal mandates (GFR Rule 161)
-- **No real-time compliance checks** before contract award
-- **Corruption & favoritism** thrive in opacity
-
-**Nyaya AI** applies Constitutional AI principles to ensure every procurement decision is:
-
-- ✅ **Transparent** (Article 19 - Right to Information)
-- ✅ **Equitable** (Article 14 - Equality Before Law)
-- ✅ **Legal** (GFR 2017 Rules Compliant)
-- ✅ **Accountable** (Clear decision audit trail)
-- ✅ **Socially Just** (Labor & Environmental Standards)
-
----
-
-## 🏛️ Architecture
-
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                       NYAYA AI SYSTEM                            │
-├─────────────────────────────────────────────────────────────────┤
-│                                                                  │
-│  ┌──────────────┐     WebSocket     ┌──────────────────────┐   │
-│  │   Frontend   │ ◄───────────────► │   FastAPI Backend    │   │
-│  │  (Next.js)   │                   │                      │   │
-│  │              │                   │  ┌────────────────┐  │   │
-│  │ • Case Input │                   │  │ 5 AI Agents:   │  │   │
-│  │ • Live View  │                   │  │ • Transparency │  │   │
-│  │ • Verdict    │                   │  │ • Equity       │  │   │
-│  │ • Chat       │                   │  │ • Legality     │  │   │
-│  └──────────────┘                   │  │ • Accountability│  │   │
-│                                     │  │ • Social Justice│  │   │
-│                                     │  └────────────────┘  │   │
-│                                     │          │           │   │
-│                                     │          ▼           │   │
-│                                     │  ┌────────────────┐  │   │
-│                                     │  │ Chief Justice  │  │   │
-│                                     │  │ (Final Verdict)│  │   │
-│                                     │  └────────────────┘  │   │
-│                                     │          │           │   │
-│                                     └──────────┼───────────┘   │
-│                                                │               │
-│                                                ▼               │
-│                                     ┌──────────────────────┐   │
-│                                     │   Ollama (Local LLM) │   │
-│                                     │   llama3.2:3b        │   │
-│                                     └──────────────────────┘   │
-│                                                                 │
-└─────────────────────────────────────────────────────────────────┘
+```mermaid
+flowchart LR
+  Browser["Next.js dashboard"] <-->|"REST and WebSocket"| API["FastAPI and Pydantic"]
+  API --> Rules["Curated sources and evidence checks"]
+  API --> Specialists["Five specialist evaluations"]
+  Specialists --> Decision["Screening decision"]
+  Rules --> Decision
+  Decision --> Synthesis["Decision Synthesis"]
+  Specialists <-->|"One model call at a time"| Ollama["Local Ollama llama3.2:3b"]
+  Synthesis <-->|"Structured summary"| Ollama
+  Synthesis --> Report["Assessment report"]
+  Decision --> Report
 ```
 
----
+| Agent | Focus |
+| --- | --- |
+| Transparency | Publication, disclosed criteria and the selection record |
+| Equity | Fair evaluation and applicable MSE preference |
+| Legality | Procurement route, scope and claimed exceptions |
+| Accountability | Approval, responsibility and supporting records |
+| Social Justice | Evidenced labour, accessibility and environmental considerations |
+| Decision Synthesis | Summary and recommended follow-up based on the computed status |
 
-## 🚀 Quick Start
+The backend computes status from structured evidence and agent findings. A mandatory violation takes precedence over the advisory score. Any failed required evaluation yields an incomplete assessment and preserves violations already found. Cases with evidence gaps, unverified exceptions or material risks require review.
 
-### Prerequisites
+| Status | Meaning |
+| --- | --- |
+| `COMPLIANT` | Submitted evidence cleared the screening checks in scope |
+| `NON_COMPLIANT` | Submitted facts conflict with a mandatory check |
+| `REVIEW_REQUIRED` | Material risk, missing evidence or an applicability question requires human verification |
+| `INCOMPLETE` | One or more required AI evaluations could not finish |
 
-- Python 3.10+
-- Node.js 18+
-- [Ollama](https://ollama.com/) installed
+**Technology stack.** Next.js 15, React 19, TypeScript, Tailwind CSS and Lucide on the frontend. Python 3.11, FastAPI, Pydantic, HTTPX and WebSockets on the backend. Ollama serves `llama3.2:3b`. The app keeps a small curated legal reference set in Python.
 
-### 1. Clone & Setup
+## Windows setup
 
-```bash
-# Clone the repository
-git clone https://github.com/your-username/constitutional-ai.git
-cd constitutional-ai
-
-# Run automated setup (Linux/Mac)
-chmod +x setup.sh
-./setup.sh
-```
-
-### 2. Manual Setup (Windows)
+Install Python 3.11, Node.js with npm, and Ollama for Windows. The tested versions are Python 3.11.9, Node.js 24.19.0 and npm 11.17.0. Open PowerShell at the root of your repository checkout. [Ollama for Windows](https://docs.ollama.com/windows)
 
 ```powershell
-# Install Ollama and pull model
-ollama pull llama3.2:3b
-
-# Backend setup
-cd backend
+Set-Location backend
 python -m venv venv
-.\venv\Scripts\activate
-pip install -r requirements.txt
+.\venv\Scripts\python.exe -m pip install -r requirements.txt
 
-# Frontend setup (new terminal)
-cd frontend
-npm install
+Set-Location ..\frontend
+npm.cmd ci
+Set-Location ..
 ```
 
-### 3. Run the Application
+With Ollama running, download the project model. The default Ollama model store is outside the repository.
 
 ```powershell
-# Terminal 1: Start Ollama
+ollama pull llama3.2:3b
+ollama list
+```
+
+### Run in separate PowerShell terminals
+
+If the Ollama desktop app is already serving on port 11434, use that instance. Otherwise start Ollama in the first terminal. Start the backend and frontend commands from the repository root in their own terminals.
+
+```powershell
 ollama serve
-
-# Terminal 2: Start Backend
-cd backend
-uvicorn main:app --reload
-
-# Terminal 3: Start Frontend
-cd frontend
-npm run dev
 ```
 
-Visit **http://localhost:3000** to access the application.
-
----
-
-## 🎬 Demo Flow
-
-### Step 1: Load a Case
-
-Choose from pre-loaded sample cases or upload your own tender data:
-
-- **Case A (Violation)**: ₹50L contract with MSME preference ignored
-- **Case B (Compliant)**: ₹15L AMC with proper procedures
-
-### Step 2: Constitutional Review
-
-Watch 5 AI agents analyze the case in real-time:
-
-1. 👁️ **Transparency Agent** - Checks documentation & process clarity
-2. ⚖️ **Equity Agent** - Verifies MSME preferences & fair treatment
-3. 🛡️ **Legality Agent** - Validates GFR 2017 compliance
-4. 🏛️ **Accountability Agent** - Traces approval chain
-5. 🌱 **Social Justice Agent** - Reviews labor & environmental standards
-
-### Step 3: Verdict
-
-The **Chief Justice Agent** synthesizes all opinions into:
-
-- **APPROVE** (Score 80-100): Proceed with procurement
-- **CONDITIONAL** (Score 60-79): Fix issues within 7 days
-- **REJECT** (Score 0-59): Cancel and restart
-
-### Step 4: Cross-Examine
-
-Ask follow-up questions to the Constitutional Bench about their decision!
-
----
-
-## 📁 Project Structure
-
-```
-constitutional-ai/
-├── backend/
-│   ├── agents/
-│   │   └── prompts.py        # AI agent prompts
-│   ├── models/
-│   │   └── schemas.py        # Pydantic data models
-│   ├── rag/
-│   │   └── knowledge_base.py # GFR 2017 rules
-│   ├── utils/
-│   │   └── llm_client.py     # Ollama integration
-│   ├── main.py               # FastAPI server
-│   ├── config.py             # Configuration
-│   └── requirements.txt
-│
-├── frontend/
-│   ├── app/
-│   │   └── page.tsx          # Main application
-│   ├── components/
-│   │   ├── AgentCard.tsx     # Agent visualization
-│   │   ├── CaseInputForm.tsx # Case input
-│   │   ├── LiveDebate.tsx    # Real-time analysis view
-│   │   ├── CrossExamine.tsx  # Q&A with bench
-│   │   └── ...
-│   └── package.json
-│
-└── setup.sh                  # Automated setup script
+```powershell
+Set-Location backend
+.\venv\Scripts\python.exe -m uvicorn main:app --host 127.0.0.1 --port 8000 --ws-max-size 65536
 ```
 
----
+```powershell
+Set-Location frontend
+npm.cmd run dev -- --hostname 127.0.0.1
+```
 
-## 🔧 API Endpoints
+Open the app, choose a sample or enter a case, and select **Run assessment**. Ollama performance governs review time. On a CPU, a full review can take several minutes. [ProcureGuard AI](http://localhost:3000) · [FastAPI health](http://127.0.0.1:8000/health) · [Swagger UI](http://127.0.0.1:8000/docs)
 
-| Endpoint                 | Method    | Description                        |
-| ------------------------ | --------- | ---------------------------------- |
-| `/`                      | GET       | Health check                       |
-| `/health`                | GET       | LLM connection status              |
-| `/analyze`               | POST      | Full constitutional analysis       |
-| `/ws/analyze`            | WebSocket | Real-time streaming analysis       |
-| `/parse_tender`          | POST      | AI-powered tender text parsing     |
-| `/ask_bench`             | POST      | Chat with the Constitutional Bench |
-| `/sample-case-violation` | GET       | Get sample violation case          |
-| `/sample-case-compliant` | GET       | Get sample compliant case          |
+To serve the production build, run `npm.cmd run build` followed by `npm.cmd run start -- --hostname 127.0.0.1` in `frontend`.
 
----
+### Configuration
 
-## ⚖️ Constitutional Principles Applied
+Defaults work for the commands above. If needed, copy the respective `.env.example` to `backend/.env` or `frontend/.env.local`. Backend settings include `OLLAMA_URL`, `MODEL_NAME`, the per-call inference timeout `OLLAMA_TIMEOUT_SECONDS`, and a comma-separated list of permitted `FRONTEND_ORIGINS`. Set `NEXT_PUBLIC_API_URL` before starting or building Next.js if the FastAPI URL changes.
 
-### GFR 2017 Rules
+Next.js generates `next-env.d.ts` and writes development and production artifacts to `.next-dev` and `.next-build`, respectively.
 
-- **Rule 144**: Efficiency, economy, transparency
-- **Rule 149**: Open Tender for ≥₹25 Lakh
-- **Rule 150**: Limited Tender for <₹25 Lakh
-- **Rule 161**: MSME preference (L1+15% matching)
-- **Rule 166**: Single source restrictions
+## API
 
-### Constitutional Articles
+| Method | Path | Purpose |
+| --- | --- | --- |
+| GET | `/` | Project identity and API status |
+| GET | `/health` | Verify that Ollama responds and the configured model is installed |
+| GET | `/sample-case-compliant`, `/sample-case-violation`, `/sample-case-emergency` | Get a fictional case |
+| POST | `/validate_case` | Validate and normalize a case without using Ollama |
+| POST | `/parse_tender` | Extract a draft case from `{"text":"…"}` |
+| POST | `/analyze` | Run the assessment and return its full report |
+| WS | `/ws/analyze` | Submit a case as one JSON message and receive progress and a terminal event |
+| POST | `/ask_bench` | Answer a question from the submitted case and its report |
 
-- **Article 14**: Right to Equality
-- **Article 19(1)(a)**: Right to Information
-- **Article 21**: Right to Life & Dignity
-- **Article 39(b)**: Resources for common good
-- **Article 48A**: Environmental protection
+A case requires `tender_id`, `title`, `department`, a positive `estimated_value` in INR and `procurement_method`. Additional evidence can be omitted when unknown. Send `case_data`, `verdict_data` and `question` to `/ask_bench`. Swagger UI describes the fields and response models. [API schema](http://127.0.0.1:8000/docs)
 
----
+WebSocket messages use `status` values of `info`, `progress`, `complete` or `error`. Progress includes the agent ID and state. A complete event includes `result`, whose verdict can be incomplete. An error includes a machine-readable `code` and a human-readable `message`.
 
-## 🛠️ Tech Stack
+## Regulatory scope and limitations
 
-| Component | Technology                        |
-| --------- | --------------------------------- |
-| Frontend  | Next.js 15, React 19, TailwindCSS |
-| Backend   | Python 3.10+, FastAPI, Pydantic   |
-| LLM       | Ollama with llama3.2:3b           |
-| Real-time | WebSockets                        |
-| Charts    | Recharts                          |
+- The automated rules cover standard domestic goods procurement by covered Central Government buyers. Reviewers must check services, works, state rules, autonomous-body exceptions, scientific research thresholds and global procurement separately. Historical transactions before the July 2024 threshold amendment require a date-specific manual review. [GFR 2017 consolidated through 31 January 2026](https://doe.gov.in/files/circulars_document/GFRupdatedupto31012026.pdf) · [10 July 2024 amendment](https://doe.gov.in/files/whats_new_documents/OM_1_3_2024_PPD_dated_10_07_2024.pdf)
+- Rule 149 concerns GeM availability and purchasing routes. Rule 150 covers supplier registration. Rules 161, 162 and 166 govern advertised, limited and single tender enquiries for goods. The rules use ₹50 lakh as the standard advertised threshold and inclusive limit for ordinary limited tender subject to the conditions and exceptions in those rules. [Department of Expenditure Acts & Rules](https://doe.gov.in/en/acts-rules)
+- MSE price preference and annual procurement targets come from the Public Procurement Policy for MSEs, as amended on 9 November 2018. The report treats constitutional provisions as context. [Ministry of MSME overview](https://www.msme.gov.in/sites/default/files/MSME-ANNUAL-REPORT-2024-25-ENGLISH.pdf#page=14) · [Constitution of India](https://www.legislative.gov.in/documents)
+- The reference set is curated and static. Review later, category-specific and transaction-date circulars, including Global Tender Enquiry relaxations and amendments to procurement manuals, before using a report in a live decision. [Department of Expenditure orders and circulars](https://doe.gov.in/en/orders-circulars)
+- The system assesses user-supplied facts. The local model can miss risks or misread evidence. Scores describe the agent assessments and have no authority to approve a contract. The app has no document repository, authentication or persistent case history and is intended for local use.
 
----
+ProcureGuard AI is an AI-assisted procurement decision-support system. Authorized officials and legal professionals retain responsibility for procurement decisions.
 
-## 🔮 Future Roadmap
+## Verification
 
-- [ ] PDF/Document upload for automatic tender parsing
-- [ ] Integration with GeM (Government e-Marketplace) API
-- [ ] Historical case database & pattern detection
-- [ ] Multi-language support (Hindi, Regional)
-- [ ] Mobile app for field officers
+Run these commands from the repository root after installing the dependencies. Start the backend and Ollama before running the integration check.
 
----
+```powershell
+Set-Location backend
+.\venv\Scripts\python.exe -m unittest -v test_assessment
+.\venv\Scripts\python.exe test_backend_flow.py
 
-## 👥 Team
+Set-Location ..\frontend
+npm.cmd run typecheck
+npm.cmd run build
+```
 
-Built for **Google Hackathon 2024**
+The integration check uses the installed local model and a running FastAPI server. To exercise the outage path without stopping a working Ollama instance, start another backend instance as shown below. Run the test command in a separate terminal from the `backend` directory.
 
----
+```powershell
+$env:OLLAMA_URL = 'http://127.0.0.1:11435'
+.\venv\Scripts\python.exe -m uvicorn main:app --host 127.0.0.1 --port 8001
+```
 
-## 📄 License
+```powershell
+.\venv\Scripts\python.exe test_backend_flow.py --url http://127.0.0.1:8001 --ollama-unavailable
+```
 
-MIT License - See [LICENSE](LICENSE) for details.
+## Contributors and license
 
----
+The original project was built for **Google Hackathon 2024**. Git history credits `shivaganesh9515`, `shivaganesh.gajavelli` and `google-labs-jules[bot]`.
 
-<div align="center">
-
-**"न्याय सबके लिए" - Justice for All**
-
-Made with ❤️ for transparent governance
-
-</div>
+The original README identified the project as MIT-licensed. The baseline contains no separate license file.

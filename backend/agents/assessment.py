@@ -1,0 +1,177 @@
+"""Evidence checks and deterministic screening decisions."""
+
+from dataclasses import dataclass, field
+from datetime import date
+
+from models.schemas import AgentOpinion, CourtVerdict, ProcurementCase, ProcurementMethod, RuleFinding
+
+THRESHOLD_AMENDMENT = date(2024, 7, 10)
+STANDARD_TENDER_LIMIT = 5_000_000
+
+AGENT_LABELS = {
+    "transparency": "Transparency",
+    "equity": "Equity",
+    "legality": "Legality",
+    "accountability": "Accountability",
+    "social_justice": "Social Justice",
+    "decision_synthesis": "Decision Synthesis",
+}
+
+
+@dataclass
+class EvidenceCheck:
+    violations: list[RuleFinding] = field(default_factory=list)
+    missing: list[str] = field(default_factory=list)
+
+    def violation(self, reference_id: str, message: str, action: str) -> None:
+        self.violations.append(RuleFinding(reference_id=reference_id, message=message, action=action))
+
+
+def check_evidence(case: ProcurementCase) -> EvidenceCheck:
+    check = EvidenceCheck()
+    if not case.publication_date:
+        check.missing.append("Provide the tender notice date or the start date of the procurement.")
+    if not case.bids:
+        check.missing.append("Provide the bids or quotations used to select the supplier.")
+    if not case.selected_vendor or not case.selection_reason:
+        check.missing.append("Provide the recommended supplier and the selection rationale.")
+    elif case.bids and not any(
+        bid.vendor_name.casefold() == case.selected_vendor.casefold() for bid in case.bids
+    ):
+        check.missing.append("Reconcile the selected supplier with the submitted bid record.")
+    if not case.documents_available:
+        check.missing.append("List the tender, evaluation and approval records available for review.")
+
+    if case.scope != "central_goods_standard":
+        check.missing.append("Confirm applicable rules manually. Automated checks cover standard domestic Central Government goods only.")
+        return check
+    if not case.publication_date or case.publication_date < THRESHOLD_AMENDMENT:
+        check.missing.append("Establish the rules in force at the start date before applying the current thresholds.")
+        return check
+
+    check_gem(case, check)
+    method = case.procurement_method
+    if method == ProcurementMethod.LIMITED_TENDER:
+        if case.exception_claimed is True or (
+            case.estimated_value > STANDARD_TENDER_LIMIT and case.exception_claimed is None
+        ):
+            check.missing.append("Verify the invoked or possible limited-tender exception under Rule 162(iii).")
+        elif case.estimated_value > STANDARD_TENDER_LIMIT:
+            check.violation(
+                "gfr_162", "Limited tender exceeds ₹50 lakh and the record declares no exception.",
+                "Use the applicable competitive route or document an admissible Rule 162(iii) exception.",
+            )
+        if case.registered_suppliers_invited is None:
+            check.missing.append("Provide the number of registered suppliers invited to the limited tender.")
+        elif case.registered_suppliers_invited <= 3 and case.exception_claimed is False:
+            check.violation(
+                "gfr_162", "The record shows three or fewer registered suppliers were invited.",
+                "Invite more than three registered suppliers or send the case for exception review.",
+            )
+        elif case.registered_suppliers_invited <= 3:
+            check.missing.append("Verify the basis for inviting three or fewer registered suppliers.")
+    elif method == ProcurementMethod.SINGLE_SOURCE:
+        if case.exception_claimed is False:
+            check.violation(
+                "gfr_166", "The record declares no permitted basis for the single-source route.",
+                "Use a competitive route or document a supported Rule 166 ground and required approvals.",
+            )
+        else:
+            check.missing.append("Verify the Rule 166 ground, supporting records, and competent authority approval.")
+    elif case.exception_claimed is True:
+        check.missing.append("Verify the claimed procurement exception and its supporting approval.")
+    elif case.gem_used is False and case.estimated_value >= STANDARD_TENDER_LIMIT:
+        if not case.bid_submission_deadline or not case.bid_documents_available_date:
+            check.missing.append("Provide the bid submission deadline and the date bidding documents became available.")
+        else:
+            start = max(case.publication_date, case.bid_documents_available_date)
+            if (case.bid_submission_deadline - start).days < 21:
+                check.missing.append("Review the shorter bid window against the ordinary three-week period in Rule 161(vi).")
+
+    portal_notice_required = method == ProcurementMethod.LIMITED_TENDER or (
+        method == ProcurementMethod.OPEN_TENDER and case.gem_used is False
+        and case.estimated_value >= STANDARD_TENDER_LIMIT
+    )
+    if portal_notice_required:
+        reference = "gfr_162" if method == ProcurementMethod.LIMITED_TENDER else "gfr_161"
+        if case.portal_notice_published is False and case.exception_claimed is False:
+            check.violation(
+                reference, "The notice was not published on both required portals.",
+                "Verify publication on GeM and GeM-CPPP before proceeding.",
+            )
+        elif case.portal_notice_published is not True:
+            check.missing.append("Verify publication on GeM and GeM-CPPP.")
+    return check
+
+
+def check_gem(case: ProcurementCase, check: EvidenceCheck) -> None:
+    if case.gem_available is None or case.gem_used is None:
+        check.missing.append("Confirm GeM availability and whether the purchase was conducted on GeM.")
+    elif case.gem_available and not case.gem_used:
+        if case.exception_claimed is False:
+            check.violation(
+                "gfr_149", "The item was available on GeM but the purchase was made outside GeM with no declared exception.",
+                "Use GeM or produce the applicable exemption and approval.",
+            )
+        else:
+            check.missing.append("Verify a valid exemption for the off-GeM purchase.")
+    elif case.gem_used and case.estimated_value > 1_000_000:
+        if not case.gem_purchase_mode:
+            check.missing.append("Verify the GeM online bidding or reverse auction record.")
+        elif case.gem_purchase_mode != "bid_or_auction":
+            if case.exception_claimed is False:
+                check.violation(
+                    "gfr_149", "The recorded GeM route was not online bidding or reverse auction for a purchase above ₹10 lakh.",
+                    "Validate the applicable route and conduct GeM bidding or reverse auction where required.",
+                )
+            else:
+                check.missing.append("Verify the GeM purchasing route and any applicable exception.")
+    elif case.gem_used:
+        check.missing.append("Verify the applicable lower-value GeM route and supplier comparison manually.")
+    if case.gem_used and case.gem_available is False:
+        check.missing.append("Reconcile the reported GeM purchase with the reported lack of GeM availability.")
+
+
+def build_verdict(
+    evidence: EvidenceCheck, opinions: dict[str, AgentOpinion], failures: dict[str, str],
+) -> CourtVerdict:
+    missing = list(evidence.missing)
+    risks = []
+    recommendations = [issue.action for issue in evidence.violations]
+    for agent, opinion in opinions.items():
+        label = AGENT_LABELS[agent]
+        if opinion.missing_information:
+            missing.append(f"{label}: {opinion.missing_information}")
+        if opinion.risk:
+            risks.append(f"{label}: {opinion.risk}")
+        if opinion.stance == "review" and not (opinion.risk or opinion.missing_information):
+            risks.append(f"{label}: {opinion.evidence}")
+        if opinion.stance == "review" or opinion.risk or opinion.missing_information:
+            recommendations.append(opinion.recommendation)
+
+    all_specialists_reported = set(opinions) == set(AGENT_LABELS) - {"decision_synthesis"}
+    if failures or not all_specialists_reported:
+        status = "INCOMPLETE"
+        summary = "One or more required AI evaluations could not be completed. Review the available checks before retrying."
+        recommendations.append("Restore the local model and repeat the assessment.")
+    elif evidence.violations:
+        status = "NON_COMPLIANT"
+        summary = "The submitted facts conflict with one or more mandatory checks. Review the findings and resolve the violations."
+    elif missing or risks:
+        status = "REVIEW_REQUIRED"
+        summary = "The available evidence requires manual review before a compliance conclusion."
+        if missing:
+            recommendations.append("Supply the missing evidence and review the case again.")
+    else:
+        status = "COMPLIANT"
+        summary = "The submitted evidence cleared the checks in scope. An authorized official should verify the full record."
+        recommendations.append("Verify the original records and applicable circulars before making an award decision.")
+
+    scores = {name: opinion.score for name, opinion in opinions.items()}
+    return CourtVerdict(
+        verdict=status,
+        constitutional_score=round(sum(scores.values()) / len(scores), 1) if all_specialists_reported else None,
+        score_breakdown=scores, critical_issues=evidence.violations, citizen_summary=summary,
+        mandatory_actions=list(dict.fromkeys(recommendations)), missing_information=missing,
+        risk_indicators=risks,
+    )

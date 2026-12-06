@@ -1,6 +1,6 @@
 #!/bin/bash
 
-echo "🚀 Setting up Nyaya AI..."
+echo "Setting up ProcureGuard AI..."
 
 # 1. Install Ollama
 if ! command -v ollama &> /dev/null; then
@@ -21,7 +21,7 @@ pip install -r requirements.txt
 
 # 4. Setup Frontend
 cd ../frontend
-npm install
+npm ci
 
 echo "✅ Setup complete!"
 echo "Run backend: cd backend && uvicorn main:app --reload"

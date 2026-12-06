@@ -1,3 +1,41 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-slate-50 font-sans text-slate-900 antialiased;
+    font-family: system-ui, "Segoe UI", sans-serif;
+  }
+
+  :focus-visible {
+    @apply outline outline-2 outline-offset-2 outline-teal-600;
+  }
+
+  progress {
+    appearance: none;
+    accent-color: #14b8a6;
+  }
+  progress::-webkit-progress-bar { @apply rounded-full bg-slate-200; }
+  progress::-webkit-progress-value { @apply rounded-full bg-teal-500; }
+  progress::-moz-progress-bar { @apply rounded-full bg-teal-500; }
+}
+
+@layer components {
+  .panel { @apply rounded-xl border border-slate-200 bg-white; }
+  .hero {
+    background: radial-gradient(ellipse at right top, #164e63 0%, #0f172a 62%);
+  }
+  .icon-tile { @apply grid h-8 w-8 place-items-center rounded-lg bg-teal-50 text-teal-800; }
+  .button-primary { @apply inline-flex items-center justify-center gap-2 rounded-lg bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-50; }
+  .button-secondary { @apply inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50; }
+  .field { @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm; }
+  .error-message { @apply rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800; }
+  .source-link { @apply text-teal-800 underline decoration-teal-500 underline-offset-2 hover:text-teal-900; }
+}
+
+@media print {
+  body { background: white; }
+  .panel { break-inside: avoid; }
+  header { print-color-adjust: exact; }
+}
