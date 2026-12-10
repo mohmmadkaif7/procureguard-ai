@@ -64,6 +64,7 @@ async def evaluate(case, approach, trace_path):
         "predicted_classification": verdict if verdict in CLASSES else FAILURE,
         "status": "completed" if verdict in CLASSES else "failed",
         "llm_calls": len(trace.calls), "progress_events": trace.events,
+        "agent_seconds": trace.agent_seconds, "availability_requests": trace.availability,
         "llm_call_errors": [
             {"role": call["role"], "call_number": call["call_number"], **call["error"]}
             for call in trace.calls if "error" in call
@@ -72,18 +73,19 @@ async def evaluate(case, approach, trace_path):
 
 
 async def run(cases, labels, out, previous, phase):
-    for case in cases:
-        for approach in phase_approaches(phase):
-            if (case.tender_id, approach) in previous:
-                continue
-            print(f"{case.tender_id} {approach} started", flush=True)
-            record = await evaluate(case, approach, out / "ollama_calls.jsonl")
-            expected = labels[case.tender_id]["expected_classification"]
-            record.update(phase=phase, expected_classification=expected,
-                          correct=record["predicted_classification"] == expected)
-            append_record(out / "raw_predictions.jsonl", record)
-            print(f"{case.tender_id} {approach} {record['predicted_classification']} "
-                  f"{record['elapsed_seconds']:.2f}s calls={record['llm_calls']}", flush=True)
+    async with llm_client.ollama_session():
+        for case in cases:
+            for approach in phase_approaches(phase):
+                if (case.tender_id, approach) in previous:
+                    continue
+                print(f"{case.tender_id} {approach} started", flush=True)
+                record = await evaluate(case, approach, out / "ollama_calls.jsonl")
+                expected = labels[case.tender_id]["expected_classification"]
+                record.update(phase=phase, expected_classification=expected,
+                              correct=record["predicted_classification"] == expected)
+                append_record(out / "raw_predictions.jsonl", record)
+                print(f"{case.tender_id} {approach} {record['predicted_classification']} "
+                      f"{record['elapsed_seconds']:.2f}s calls={record['llm_calls']}", flush=True)
 
 
 def verify_checkpoint(out, cases, labels, phase):
@@ -106,6 +108,7 @@ def main():
     parser.add_argument("--reviewed-labels", type=Path, help="Independently reviewed benchmark CSV.")
     parser.add_argument("--output-dir", type=Path)
     parser.add_argument("--resume", action="store_true")
+    parser.add_argument("--require-cold", action="store_true", help="Require the model to be unloaded at run start.")
     args = parser.parse_args()
 
     cases_path = input_path(args.phase)
@@ -147,6 +150,10 @@ def main():
         if not args.resume and any((out / name).exists() for name in ("raw_predictions.jsonl", "ollama_calls.jsonl")):
             parser.error("The output directory contains records without a manifest.")
         environment = capture_environment()
+        if args.require_cold and any(
+            item["name"] == settings.MODEL_NAME for item in environment["loaded_models_at_start"]
+        ):
+            parser.error("The configured model is already loaded.")
         execution_packages = ("fastapi", "starlette", "httpx", "pydantic", "pydantic-settings")
         signature = {
             "phase": args.phase, "case_count": len(cases), "case_sha256": file_hash(cases_path),
@@ -157,6 +164,7 @@ def main():
             },
             "ollama_version": environment["ollama_version"], "model_digest": environment["model"]["digest"],
             "ollama_timeout_seconds": environment["ollama_timeout_seconds"],
+            "ollama_policy": environment["ollama_policy"],
             "python": environment["python"],
             "packages": {name: environment["packages"][name] for name in execution_packages},
         }

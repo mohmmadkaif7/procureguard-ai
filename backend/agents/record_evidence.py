@@ -6,6 +6,7 @@ case-specific statements, or the caller's corresponding structured evidence.
 
 import re
 from dataclasses import dataclass
+from functools import cached_property
 
 from models.schemas import ProcurementCase
 
@@ -40,9 +41,9 @@ class RecordText:
     def from_case(cls, case: ProcurementCase):
         return cls(case.case_notes, case.selection_reason)
 
-    @property
+    @cached_property
     def clauses(self):
-        return re.split(r"[.!?;\r\n]+", f"{self.notes}\n{self.rationale}")
+        return tuple(re.split(r"[.!?;\r\n]+", f"{self.notes}\n{self.rationale}"))
 
     def uncertain(self, subject):
         return any(matches(subject, clause) and matches(UNCERTAIN, clause) for clause in self.clauses)

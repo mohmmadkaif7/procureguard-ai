@@ -94,45 +94,64 @@ class OllamaTrace:
         self.role = "single_agent" if approach == "B" else None
         self.events = []
         self.calls = []
+        self.availability = []
+        self.agent_seconds = {}
+        self.agent_start = None
         self.request = llm_client.request
 
     async def progress(self, event):
         self.events.append(event)
         if event.get("state") == "analyzing":
             self.role = event["agent"]
+            self.agent_start = time.perf_counter()
+        elif event.get("state") in {"completed", "failed"} and self.agent_start is not None:
+            self.agent_seconds[event["agent"]] = time.perf_counter() - self.agent_start
+            self.agent_start = None
 
     async def observe(self, client, method, path, **kwargs):
-        if path != "/api/chat":
+        if path not in {"/api/chat", "/api/tags"}:
             return await self.request(client, method, path, **kwargs)
+        start = time.perf_counter()
+        network = {"tcp_connections": 0, "tcp_connect_seconds": 0.0}
+        connect_start = None
+
+        async def capture_network(event, _info):
+            nonlocal connect_start
+            if event == "connection.connect_tcp.started":
+                network["tcp_connections"] += 1
+                connect_start = time.perf_counter()
+            elif event in {"connection.connect_tcp.complete", "connection.connect_tcp.failed"}:
+                network["tcp_connect_seconds"] += time.perf_counter() - connect_start
+
+        kwargs["extensions"] = {"trace": capture_network}
+        if path == "/api/tags":
+            try:
+                return await self.request(client, method, path, **kwargs)
+            finally:
+                self.availability.append({**network, "elapsed_seconds": time.perf_counter() - start})
+
         body = kwargs["json"]
         record = {
             **self.identity, "role": self.role, "call_number": len(self.calls) + 1,
             "request": body, "prompt_characters": sum(len(msg["content"]) for msg in body["messages"]),
         }
-        start = time.perf_counter()
 
         async def capture(response: httpx.Response):
             await response.aread()
             record["http_status"] = response.status_code
             record["raw_response"] = response.text
-            try:
-                payload = response.json()
-            except ValueError:
-                return
-            if isinstance(payload, dict):
-                for key in ("prompt_eval_count", "eval_count", "total_duration", "load_duration",
-                            "prompt_eval_duration", "eval_duration", "done_reason"):
-                    if key in payload:
-                        record[key] = payload[key]
 
         client.event_hooks["response"].append(capture)
         try:
-            return await self.request(client, method, path, **kwargs)
+            payload = await self.request(client, method, path, **kwargs)
+            record.update({key: payload[key] for key in llm_client.INFERENCE_METRICS if key in payload})
+            return payload
         except llm_client.OllamaError as exc:
             record["error"] = {"code": exc.code, "message": str(exc)}
             raise
         finally:
             client.event_hooks["response"].remove(capture)
+            record.update(network)
             record["elapsed_seconds"] = time.perf_counter() - start
             self.calls.append(record)
             append_record(self.path, record)

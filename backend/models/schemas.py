@@ -130,6 +130,13 @@ class Synthesis(BaseModel):
     recommendation: FindingText
 
 
+class SynthesisDraft(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    summary: FindingText
+    follow_up_index: int = Field(ge=0)
+
+
 class RegulatoryReference(BaseModel):
     id: str
     title: str

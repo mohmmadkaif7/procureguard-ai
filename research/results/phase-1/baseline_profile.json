@@ -1,0 +1,269 @@
+{
+  "prechange_profile": {
+    "cold": {
+      "case_id": "PG-2026-002",
+      "elapsed_seconds": 205.0860842000002,
+      "verdict": "REVIEW_REQUIRED",
+      "cprofile": {
+        "structured_json_validation": {
+          "calls_or_resumptions": 6,
+          "cumulative_ms": 0.4359
+        },
+        "output_schema_construction": {
+          "calls_or_resumptions": 6,
+          "cumulative_ms": 11.1735
+        },
+        "json_decoder": {
+          "calls_or_resumptions": 13,
+          "cumulative_ms": 0.2107
+        },
+        "rule_preprocessing": {
+          "calls_or_resumptions": 1,
+          "cumulative_ms": 15.5145
+        },
+        "clause_splitting": {
+          "calls_or_resumptions": 7,
+          "cumulative_ms": 0.6776
+        },
+        "case_serialization": {
+          "calls_or_resumptions": 1,
+          "cumulative_ms": 0.1025
+        },
+        "reference_selection": {
+          "calls_or_resumptions": 1,
+          "cumulative_ms": 0.0648
+        },
+        "httpcore_tcp_connect_profile": {
+          "calls_or_resumptions": 7,
+          "cumulative_ms": 3.0686
+        }
+      },
+      "generations": [
+        {
+          "agent": "transparency",
+          "elapsed_seconds": 36.07284129999971,
+          "load_duration": 4900249100,
+          "prompt_eval_count": 769,
+          "prompt_eval_duration": 20559013000,
+          "eval_count": 68,
+          "eval_duration": 10579317000,
+          "prompt_eval_cached_count": 0
+        },
+        {
+          "agent": "equity",
+          "elapsed_seconds": 31.149107900000672,
+          "load_duration": 8869400,
+          "prompt_eval_count": 802,
+          "prompt_eval_duration": 16384215000,
+          "eval_count": 91,
+          "eval_duration": 14718274000,
+          "prompt_eval_cached_count": 154
+        },
+        {
+          "agent": "legality",
+          "elapsed_seconds": 32.604268400002184,
+          "load_duration": 8441400,
+          "prompt_eval_count": 840,
+          "prompt_eval_duration": 22614489000,
+          "eval_count": 59,
+          "eval_duration": 9917531000,
+          "prompt_eval_cached_count": 154
+        },
+        {
+          "agent": "accountability",
+          "elapsed_seconds": 37.002220400001534,
+          "load_duration": 10944000,
+          "prompt_eval_count": 719,
+          "prompt_eval_duration": 18933473000,
+          "eval_count": 111,
+          "eval_duration": 17990465000,
+          "prompt_eval_cached_count": 154
+        },
+        {
+          "agent": "social_justice",
+          "elapsed_seconds": 30.716043600001285,
+          "load_duration": 5988800,
+          "prompt_eval_count": 712,
+          "prompt_eval_duration": 15253782000,
+          "eval_count": 94,
+          "eval_duration": 15406989000,
+          "prompt_eval_cached_count": 154
+        },
+        {
+          "agent": "decision_synthesis",
+          "elapsed_seconds": 35.10277870000209,
+          "load_duration": 5010700,
+          "prompt_eval_count": 760,
+          "prompt_eval_duration": 19170403000,
+          "eval_count": 96,
+          "eval_duration": 15891244000,
+          "prompt_eval_cached_count": 15
+        }
+      ],
+      "risk_indicators": [
+        "Legality: The selected vendor, ServicePro Systems, is the lowest priced technically responsive bid."
+      ],
+      "synthesis": {
+        "summary": "The case involves a procurement process where ServicePro Systems was selected as the lowest priced technically responsive bidder. The screening status is REVIEW_REQUIRED due to the need for manual review before a compliance conclusion. The key evidence includes the selected vendor's technical score, price, and compliance with GeM guidelines. The critical issues are none, and mandatory actions are",
+        "recommendation": "Award to ServicePro Systems as the lowest priced technically responsive bidder."
+      }
+    },
+    "warm": {
+      "case_id": "PG-2026-002",
+      "elapsed_seconds": 118.58582350000142,
+      "verdict": "REVIEW_REQUIRED",
+      "cprofile": {
+        "structured_json_validation": {
+          "calls_or_resumptions": 6,
+          "cumulative_ms": 0.3158
+        },
+        "output_schema_construction": {
+          "calls_or_resumptions": 6,
+          "cumulative_ms": 12.5374
+        },
+        "json_decoder": {
+          "calls_or_resumptions": 13,
+          "cumulative_ms": 0.2698
+        },
+        "rule_preprocessing": {
+          "calls_or_resumptions": 1,
+          "cumulative_ms": 1.6264
+        },
+        "clause_splitting": {
+          "calls_or_resumptions": 7,
+          "cumulative_ms": 0.2679
+        },
+        "case_serialization": {
+          "calls_or_resumptions": 1,
+          "cumulative_ms": 0.0787
+        },
+        "reference_selection": {
+          "calls_or_resumptions": 1,
+          "cumulative_ms": 0.1262
+        },
+        "httpcore_tcp_connect_profile": {
+          "calls_or_resumptions": 7,
+          "cumulative_ms": 2.8878
+        }
+      },
+      "generations": [
+        {
+          "agent": "transparency",
+          "elapsed_seconds": 11.71373289999974,
+          "load_duration": 4153000,
+          "prompt_eval_count": 769,
+          "prompt_eval_duration": 177980000,
+          "eval_count": 68,
+          "eval_duration": 11467667000,
+          "prompt_eval_cached_count": 768
+        },
+        {
+          "agent": "equity",
+          "elapsed_seconds": 18.056326800000534,
+          "load_duration": 7736300,
+          "prompt_eval_count": 802,
+          "prompt_eval_duration": 275035000,
+          "eval_count": 91,
+          "eval_duration": 17658353000,
+          "prompt_eval_cached_count": 801
+        },
+        {
+          "agent": "legality",
+          "elapsed_seconds": 16.454194900001312,
+          "load_duration": 6735800,
+          "prompt_eval_count": 840,
+          "prompt_eval_duration": 253558000,
+          "eval_count": 88,
+          "eval_duration": 16090028000,
+          "prompt_eval_cached_count": 839
+        },
+        {
+          "agent": "accountability",
+          "elapsed_seconds": 21.561986299999262,
+          "load_duration": 6126200,
+          "prompt_eval_count": 719,
+          "prompt_eval_duration": 173919000,
+          "eval_count": 133,
+          "eval_duration": 21311268000,
+          "prompt_eval_cached_count": 718
+        },
+        {
+          "agent": "social_justice",
+          "elapsed_seconds": 15.099484999998822,
+          "load_duration": 8413800,
+          "prompt_eval_count": 712,
+          "prompt_eval_duration": 232698000,
+          "eval_count": 95,
+          "eval_duration": 14777714000,
+          "prompt_eval_cached_count": 711
+        },
+        {
+          "agent": "decision_synthesis",
+          "elapsed_seconds": 33.06375029999981,
+          "load_duration": 5330000,
+          "prompt_eval_count": 860,
+          "prompt_eval_duration": 23659406000,
+          "eval_count": 50,
+          "eval_duration": 9353004000,
+          "prompt_eval_cached_count": 15
+        }
+      ],
+      "risk_indicators": [
+        "Legality: The selected vendor, ServicePro Systems, has been verified against the Udyam register and has an INR 1,400,000 bid that was already L1."
+      ],
+      "synthesis": {
+        "summary": "The procurement process appears to be in order, but further review is required to ensure compliance with all applicable regulations and guidelines.",
+        "recommendation": "Manual review is required to ensure compliance with all applicable regulations and guidelines."
+      }
+    }
+  },
+  "thread_probe_same_development_input": [
+    {
+      "requested_threads": 4,
+      "preload_duration": null,
+      "total_duration": 31054316700,
+      "load_duration": 4178800,
+      "prompt_eval_count": 769,
+      "prompt_eval_duration": 19355551000,
+      "eval_count": 68,
+      "eval_duration": 11686763000
+    },
+    {
+      "requested_threads": 8,
+      "preload_duration": null,
+      "total_duration": 34477290300,
+      "load_duration": 9726500,
+      "prompt_eval_count": 769,
+      "prompt_eval_duration": 17730249000,
+      "eval_count": 96,
+      "eval_duration": 16718194000
+    },
+    {
+      "requested_threads": 6,
+      "preload_duration": null,
+      "total_duration": 35499394300,
+      "load_duration": 7079600,
+      "prompt_eval_count": 769,
+      "prompt_eval_duration": 22338065000,
+      "eval_count": 76,
+      "eval_duration": 13143335000
+    },
+    {
+      "requested_threads": 4,
+      "preload_duration": null,
+      "total_duration": 38403641000,
+      "load_duration": 8757600,
+      "prompt_eval_count": 769,
+      "prompt_eval_duration": 25476432000,
+      "eval_count": 68,
+      "eval_duration": 12900013000
+    }
+  ],
+  "historical_specialist_rule_summary_occurrences": 148,
+  "historical_repeated_rule_summaries_within_case": {
+    "Standard goods at ₹50 lakh and above ordinarily use advertised tendering, subject to Rules 154, 155, 162 and 166. Publish on GeM and GeM-CPPP, and on the entity website if it has one. Ordinarily allow at least three weeks from the later of notice publication or availability of the bidding documents. Allow four weeks if foreign bids are contemplated.": 10,
+    "Evaluate against published requirements and ordinarily award to an eligible, qualified, responsive bidder. Notified electrical appliances must meet the applicable BEE rating.": 12,
+    "Ordinary limited tenders cover standard goods up to and including ₹50 lakh. Above that, check the Rule 162(iii) exception grounds. Invite more than three registered suppliers and publish on GeM and GeM-CPPP. Allow sufficient bid time for the circumstances.": 2,
+    "Permitted grounds include sole manufacture, an emergency requiring a particular source, or compatibility standardisation. Emergency requires recorded reasons and competent approval. The proprietary article certificate applies to (i) and (iii).": 2
+  }
+}

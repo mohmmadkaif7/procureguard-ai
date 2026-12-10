@@ -2,12 +2,14 @@ import asyncio
 import json
 import logging
 from collections.abc import Awaitable, Callable
+from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
+from fastapi import Depends, FastAPI, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import ValidationError
+from starlette.requests import HTTPConnection
 
 from agents.assessment import AGENT_LABELS, build_verdict, check_evidence
 from agents.prompts import (
@@ -18,14 +20,42 @@ from agents.prompts import (
 from config import APP_NAME, PROJECT_TITLE, settings
 from models.schemas import (
     AgentEvaluation, AgentOpinion, AnalysisResult, ChatRequest, ChatResponse, ParseTenderRequest,
-    ProcurementCase, Synthesis, TenderExtraction,
+    ProcurementCase, Synthesis, SynthesisDraft, TenderExtraction,
 )
 from rag.knowledge_base import get_relevant_rules
 from samples import SAMPLES
-from utils.llm_client import OllamaError, call_ollama, check_ollama, generate_structured
+from utils.llm_client import (
+    OllamaError, call_ollama, check_ollama, create_client, generate_structured, ollama_session, preload_ollama,
+)
 
 logger = logging.getLogger(__name__)
-app = FastAPI(title=APP_NAME, description=PROJECT_TITLE, version="1.1.0")
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    async with create_client() as client:
+        app.state.ollama_client = client
+        try:
+            if settings.OLLAMA_PRELOAD:
+                try:
+                    async with ollama_session(client):
+                        await preload_ollama()
+                except OllamaError as exc:
+                    logger.warning("Optional Ollama preload failed (%s): %s", exc.code, exc)
+            yield
+        finally:
+            del app.state.ollama_client
+
+
+async def use_app_ollama(connection: HTTPConnection):
+    async with ollama_session(getattr(connection.app.state, "ollama_client", None)):
+        yield
+
+
+app = FastAPI(
+    title=APP_NAME, description=PROJECT_TITLE, version="1.1.0", lifespan=lifespan,
+    dependencies=[Depends(use_app_ollama)],
+)
 app.add_middleware(
     CORSMiddleware, allow_origins=settings.frontend_origins, allow_methods=["*"], allow_headers=["*"]
 )
@@ -51,6 +81,7 @@ async def no_progress(event: dict) -> None:
     pass
 
 
+@ollama_session()
 async def assess(case: ProcurementCase, progress: Progress = no_progress) -> AnalysisResult:
     references = get_relevant_rules(case)
     evidence = check_evidence(case)
@@ -90,18 +121,47 @@ async def assess(case: ProcurementCase, progress: Progress = no_progress) -> Ana
     verdict = build_verdict(evidence, opinions, failures)
     if opinions:
         await progress({"status": "progress", "agent": name, "state": "analyzing"})
+        record_gaps = evidence.missing
+        if evidence.violations:
+            follow_ups = [finding.action for finding in evidence.violations]
+        elif verdict.verdict == "INCOMPLETE":
+            follow_ups = ["Restore the local model and repeat the assessment."]
+        elif verdict.verdict == "REVIEW_REQUIRED":
+            follow_ups = record_gaps or ["Verify the specialist findings against the original records."]
+            record_gaps = []
+        else:
+            follow_ups = ["Verify the original records and applicable circulars before making an award decision."]
         prompt = {
-            "screening": verdict.model_dump(),
-            "opinions": [opinion.model_dump() for opinion in opinions.values()],
+            "screening_status": verdict.verdict,
+            "mandatory_findings": [finding.model_dump(exclude={"action"}) for finding in evidence.violations],
+            "record_gaps": record_gaps,
+            "unavailable_specialists": list(failures),
+            "specialist_findings": {
+                agent: {
+                    "finding": (
+                        "risk" if opinion.risk else "missing_information" if opinion.missing_information else "clear"
+                    ),
+                    "evidence": opinion.evidence,
+                }
+                for agent, opinion in opinions.items()
+            },
+            "follow_ups": follow_ups,
         }
         try:
-            synthesis = await generate_structured(Synthesis, json.dumps(prompt, ensure_ascii=False), CHIEF_JUSTICE_PROMPT)
+            draft = await generate_structured(
+                SynthesisDraft, json.dumps(prompt, ensure_ascii=False, separators=(",", ":")), CHIEF_JUSTICE_PROMPT,
+            )
         except OllamaError as exc:
             logger.warning("Decision synthesis failed (%s)", exc.code)
             failures[name] = str(exc)
             verdict = build_verdict(evidence, opinions, failures)
             await progress({"status": "progress", "agent": name, "state": "failed", "message": str(exc)})
         else:
+            index = draft.follow_up_index
+            if index >= len(follow_ups):
+                logger.warning("Decision synthesis selected an unavailable follow-up index")
+                index = 0
+            synthesis = Synthesis(summary=draft.summary, recommendation=follow_ups[index])
             await progress({"status": "progress", "agent": name, "state": "completed"})
     else:
         failures[name] = "Decision synthesis could not start because no specialist evaluation finished."

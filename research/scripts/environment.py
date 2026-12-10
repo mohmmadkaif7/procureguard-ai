@@ -42,6 +42,7 @@ def capture_environment():
         version = client.get("/api/version").raise_for_status().json()["version"]
         tags = client.get("/api/tags").raise_for_status().json()["models"]
         model = next((item for item in tags if item["name"] == settings.MODEL_NAME), None)
+        loaded_models = client.get("/api/ps").raise_for_status().json()["models"]
     if model is None:
         raise ValueError(f"{settings.MODEL_NAME} is missing from the local Ollama installation.")
     hardware = windows_hardware() if sys.platform == "win32" else {
@@ -62,7 +63,12 @@ def capture_environment():
     return {
         **hardware, "logical_processors": os.cpu_count(), "python": platform.python_version(),
         "packages": packages, "ollama_version": version, "model": model,
+        "loaded_models_at_start": loaded_models,
         "ollama_timeout_seconds": settings.OLLAMA_TIMEOUT_SECONDS,
+        "ollama_policy": settings.model_dump(include={
+            "OLLAMA_TIMEOUT_SECONDS", "OLLAMA_CONNECT_TIMEOUT_SECONDS", "OLLAMA_QUEUE_TIMEOUT_SECONDS",
+            "OLLAMA_CONNECT_RETRIES", "OLLAMA_STRUCTURED_RETRIES", "OLLAMA_KEEP_ALIVE",
+        }),
         "backend_commit": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
         "backend_sha256": {name: file_hash(ROOT / "backend" / name) for name in tracked_sources},
     }
