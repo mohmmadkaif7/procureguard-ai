@@ -1,0 +1,161 @@
+{
+  "method": "Purposive stratified coverage. Within each declared class-topic pool, take the minimum SHA-256 of seed:case_id, with case ID as the tie-breaker. Sort by case ID for inference.",
+  "selection_inputs": "Original benchmark cases and provisional reference metadata only.",
+  "seed": "procureguard-reduced-v1",
+  "source_sha256": {
+    "benchmark_cases.json": "80ccdfa94bf9f48e5d253f3da67251cc0b51327b05d841a956fa875b4f2e29a2",
+    "reference_labels.csv": "d963719e832ba3507dec0cc62e6a6f76c718daf3bc7bea439879ff6e0c600756"
+  },
+  "selector_sha256": "fe8e5c262286a8f2feb887a2a5dc1718bd624ffd4a73ca318c3b060dc332370f",
+  "reference_distribution": {
+    "COMPLIANT": 5,
+    "NON_COMPLIANT": 5,
+    "REVIEW_REQUIRED": 5
+  },
+  "selected_ids_in_run_order": [
+    "PG-B02",
+    "PG-B03",
+    "PG-B04",
+    "PG-B07",
+    "PG-B08",
+    "PG-B09",
+    "PG-B12",
+    "PG-B16",
+    "PG-B17",
+    "PG-B19",
+    "PG-B23",
+    "PG-B24",
+    "PG-B25",
+    "PG-B26",
+    "PG-B30"
+  ],
+  "topics": [
+    {
+      "expected_classification": "NON_COMPLIANT",
+      "topic": "Missing mandatory advertisement",
+      "candidate_ids": [
+        "PG-B02"
+      ],
+      "selected_case_id": "PG-B02"
+    },
+    {
+      "expected_classification": "REVIEW_REQUIRED",
+      "topic": "Unverified emergency exception evidence",
+      "candidate_ids": [
+        "PG-B03",
+        "PG-B15"
+      ],
+      "selected_case_id": "PG-B03"
+    },
+    {
+      "expected_classification": "COMPLIANT",
+      "topic": "Advertised tender with one responsive bid",
+      "candidate_ids": [
+        "PG-B04"
+      ],
+      "selected_case_id": "PG-B04"
+    },
+    {
+      "expected_classification": "COMPLIANT",
+      "topic": "Limited tender with sufficient invitations",
+      "candidate_ids": [
+        "PG-B07",
+        "PG-B22"
+      ],
+      "selected_case_id": "PG-B07"
+    },
+    {
+      "expected_classification": "NON_COMPLIANT",
+      "topic": "GeM route or competition breach",
+      "candidate_ids": [
+        "PG-B05",
+        "PG-B08",
+        "PG-B29"
+      ],
+      "selected_case_id": "PG-B08"
+    },
+    {
+      "expected_classification": "REVIEW_REQUIRED",
+      "topic": "Uncertain scientific-buyer coverage",
+      "candidate_ids": [
+        "PG-B09"
+      ],
+      "selected_case_id": "PG-B09"
+    },
+    {
+      "expected_classification": "REVIEW_REQUIRED",
+      "topic": "Missing award sanction record",
+      "candidate_ids": [
+        "PG-B12"
+      ],
+      "selected_case_id": "PG-B12"
+    },
+    {
+      "expected_classification": "COMPLIANT",
+      "topic": "Documented emergency single-source procurement",
+      "candidate_ids": [
+        "PG-B16"
+      ],
+      "selected_case_id": "PG-B16"
+    },
+    {
+      "expected_classification": "NON_COMPLIANT",
+      "topic": "Noncompetitive tender route without an exception",
+      "candidate_ids": [
+        "PG-B14",
+        "PG-B17"
+      ],
+      "selected_case_id": "PG-B17"
+    },
+    {
+      "expected_classification": "COMPLIANT",
+      "topic": "GeM catalogue manufacturer comparison",
+      "candidate_ids": [
+        "PG-B10",
+        "PG-B19"
+      ],
+      "selected_case_id": "PG-B19"
+    },
+    {
+      "expected_classification": "NON_COMPLIANT",
+      "topic": "Selective bidder eligibility waiver",
+      "candidate_ids": [
+        "PG-B23"
+      ],
+      "selected_case_id": "PG-B23"
+    },
+    {
+      "expected_classification": "REVIEW_REQUIRED",
+      "topic": "Unverified selected supplier identity",
+      "candidate_ids": [
+        "PG-B24"
+      ],
+      "selected_case_id": "PG-B24"
+    },
+    {
+      "expected_classification": "COMPLIANT",
+      "topic": "GeM reverse auction and accessibility",
+      "candidate_ids": [
+        "PG-B25"
+      ],
+      "selected_case_id": "PG-B25"
+    },
+    {
+      "expected_classification": "NON_COMPLIANT",
+      "topic": "Confirmed undisclosed evaluator conflict",
+      "candidate_ids": [
+        "PG-B26"
+      ],
+      "selected_case_id": "PG-B26"
+    },
+    {
+      "expected_classification": "REVIEW_REQUIRED",
+      "topic": "Unresolved energy-rating evidence",
+      "candidate_ids": [
+        "PG-B30"
+      ],
+      "selected_case_id": "PG-B30"
+    }
+  ],
+  "frozen_at_utc": "2026-12-06T18:34:10.621943+00:00"
+}

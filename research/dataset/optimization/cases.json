@@ -1,0 +1,464 @@
+[
+  {
+    "tender_id": "PG-H01",
+    "title": "Bench scales for regional calibration stores",
+    "department": "Department of Consumer Affairs",
+    "estimated_value": 1540000,
+    "procurement_method": "open_tender",
+    "scope": "central_goods_standard",
+    "publication_date": "2026-01-02",
+    "bid_documents_available_date": "2026-01-02",
+    "bid_submission_deadline": "2026-01-27",
+    "bid_opening_date": "2026-01-27",
+    "gem_available": true,
+    "gem_used": true,
+    "gem_purchase_mode": "bid_or_auction",
+    "portal_notice_published": true,
+    "exception_claimed": false,
+    "bids": [
+      {
+        "vendor_name": "H01-Offer-A",
+        "bid_amount": 1490000
+      },
+      {
+        "vendor_name": "H01-Offer-B",
+        "bid_amount": 1515000
+      },
+      {
+        "vendor_name": "H01-Offer-C",
+        "bid_amount": 1570000
+      }
+    ],
+    "selected_vendor": "H01-Offer-A",
+    "selection_reason": "Lowest evaluated responsive offer according to the file.",
+    "documents_available": [
+      "GeM auction log",
+      "Disclosure and recusal minute",
+      "Signed evaluation",
+      "Competent authority approval"
+    ],
+    "case_notes": "A GeM reverse auction was announced to eligible sellers. A panel member disclosed a past consultancy and recused before scoring. The replacement member and the signed scoring log show equal treatment of all three eligible offers. The lowest responsive price was accepted after a rate check and competent authority approval."
+  },
+  {
+    "tender_id": "PG-H02",
+    "title": "Electrical safety gloves for regional repair depots",
+    "department": "Department of Telecommunications",
+    "estimated_value": 6650000,
+    "procurement_method": "open_tender",
+    "scope": "central_goods_standard",
+    "publication_date": "2026-01-03",
+    "bid_documents_available_date": "2026-01-03",
+    "bid_submission_deadline": "2026-01-28",
+    "bid_opening_date": "2026-01-28",
+    "gem_available": false,
+    "gem_used": false,
+    "portal_notice_published": true,
+    "exception_claimed": false,
+    "bids": [
+      {
+        "vendor_name": "H02-Offer-A",
+        "bid_amount": 6380000
+      },
+      {
+        "vendor_name": "H02-Offer-B",
+        "bid_amount": 6500000
+      },
+      {
+        "vendor_name": "H02-Offer-C",
+        "bid_amount": 6590000
+      }
+    ],
+    "selected_vendor": "H02-Offer-A",
+    "selection_reason": "Lowest evaluated responsive offer according to the file.",
+    "documents_available": [
+      "Availability search",
+      "Published bidding document",
+      "Evaluation and selective waiver minutes",
+      "Award order"
+    ],
+    "case_notes": "The gloves in the required voltage class were unavailable on GeM. The advertised domestic tender and the full specifications were published on both portals and the department site. The published tender required a current electrical safety test certificate at close. The winning supplier lacked the certificate or any acceptable equivalence. After bid closing the board waived the requirement only for the selected supplier. The signed award records the exception as an ad hoc concession with no prior authority."
+  },
+  {
+    "tender_id": "PG-H03",
+    "title": "Rugged reading stands for district examination centres",
+    "department": "Department of School Education and Literacy",
+    "estimated_value": 3200000,
+    "procurement_method": "limited_tender",
+    "scope": "central_goods_standard",
+    "publication_date": "2026-01-04",
+    "bid_documents_available_date": "2026-01-04",
+    "bid_submission_deadline": "2026-01-21",
+    "bid_opening_date": "2026-01-21",
+    "gem_available": false,
+    "gem_used": false,
+    "portal_notice_published": true,
+    "registered_suppliers_invited": 5,
+    "exception_claimed": false,
+    "bids": [
+      {
+        "vendor_name": "H03-Offer-A",
+        "bid_amount": 3100000
+      },
+      {
+        "vendor_name": "H03-Offer-B",
+        "bid_amount": 3175000
+      },
+      {
+        "vendor_name": "H03-Offer-C",
+        "bid_amount": 3230000
+      }
+    ],
+    "selected_vendor": "H03-Offer-A",
+    "selection_reason": "Lowest evaluated responsive offer according to the file.",
+    "documents_available": [
+      "Availability report",
+      "Five invitations and dual portal notices",
+      "Bid comparison",
+      "Draft award and audit alert"
+    ],
+    "case_notes": "The specified stands were unavailable on GeM. Five registered firms were invited on time and the notice appeared on both portals. The draft ranking followed the published criteria. An audit alert describes a possible financial stake held by a member of the evaluation panel in the recommended supplier. The beneficial ownership material is inconclusive and the award is paused for verification."
+  },
+  {
+    "tender_id": "PG-H04",
+    "title": "Replacement pump impellers after a burst drainage line",
+    "department": "Central Public Works Department",
+    "estimated_value": 2470000,
+    "procurement_method": "single_source",
+    "scope": "central_goods_standard",
+    "publication_date": "2026-01-01",
+    "gem_available": false,
+    "gem_used": false,
+    "exception_claimed": true,
+    "bids": [
+      {
+        "vendor_name": "H04-Offer-A",
+        "bid_amount": 2360000
+      }
+    ],
+    "selected_vendor": "H04-Offer-A",
+    "selection_reason": "Only this supplier could meet the emergency dispatch deadline.",
+    "documents_available": [
+      "GeM availability check",
+      "Incident report and stock checks",
+      "Dated emergency decision",
+      "Competent authority approval and order"
+    ],
+    "case_notes": "A drainage line burst and flooded an occupied records building. The required impellers were unavailable on GeM. Written inventory and carrier checks identified only one supplier that could deliver before the emergency dewatering deadline. The competent authority approved the particular source before issuing the order and recorded the reason. Rates were checked against a comparable recent order."
+  },
+  {
+    "tender_id": "PG-H05",
+    "title": "Stackable food-grade ingredient bins",
+    "department": "Department of Food and Public Distribution",
+    "estimated_value": 2740000,
+    "procurement_method": "limited_tender",
+    "scope": "central_goods_standard",
+    "publication_date": "2026-01-02",
+    "bid_documents_available_date": "2026-01-02",
+    "bid_submission_deadline": "2026-01-19",
+    "bid_opening_date": "2026-01-19",
+    "gem_available": false,
+    "gem_used": false,
+    "portal_notice_published": true,
+    "registered_suppliers_invited": 5,
+    "exception_claimed": false,
+    "bids": [
+      {
+        "vendor_name": "H05-Offer-A",
+        "bid_amount": 2600000
+      },
+      {
+        "vendor_name": "H05-Offer-B",
+        "bid_amount": 2670000
+      },
+      {
+        "vendor_name": "H05-Offer-C",
+        "bid_amount": 2700000
+      }
+    ],
+    "selected_vendor": "H05-Offer-A",
+    "selection_reason": "Lowest evaluated responsive offer according to the file.",
+    "documents_available": [
+      "Availability check",
+      "Invitation and portal receipts",
+      "Signed audit report",
+      "Scoring sheets and signed award"
+    ],
+    "case_notes": "The specified containers were unavailable on GeM. Five registered firms were invited and both portal notices were posted. A signed audit report confirmed that a committee member had an undisclosed financial stake in the selected bidder and scored its offer. The evaluation was used for the issued award. The original signed interest return denied any relationship."
+  },
+  {
+    "tender_id": "PG-H06",
+    "title": "Oversize rigid folders for land survey sheets",
+    "department": "Survey of India",
+    "estimated_value": 7420000,
+    "procurement_method": "open_tender",
+    "scope": "central_goods_standard",
+    "publication_date": "2026-01-03",
+    "bid_documents_available_date": "2026-01-03",
+    "bid_submission_deadline": "2026-01-28",
+    "bid_opening_date": "2026-01-28",
+    "gem_available": false,
+    "gem_used": false,
+    "portal_notice_published": true,
+    "exception_claimed": false,
+    "bids": [
+      {
+        "vendor_name": "H06-Offer-A",
+        "bid_amount": 7180000
+      },
+      {
+        "vendor_name": "H06-Offer-B",
+        "bid_amount": 7260000
+      },
+      {
+        "vendor_name": "H06-Offer-C",
+        "bid_amount": 7310000
+      }
+    ],
+    "selected_vendor": "H06-Offer-A",
+    "selection_reason": "Lowest evaluated responsive offer according to the file.",
+    "documents_available": [
+      "GeM search",
+      "Notice receipts",
+      "Signed bid evaluation",
+      "Draft order and sanction index"
+    ],
+    "case_notes": "The specified folders were unavailable on GeM. The full domestic tender was advertised on both portals and the unit website and evaluated with the same disclosed criteria. The procurement clerk could not retrieve the expenditure sanction. The award cover sheet has no signed approval and the draft order is held."
+  },
+  {
+    "tender_id": "PG-H07",
+    "title": "High-visibility document carriers",
+    "department": "Department of Posts",
+    "estimated_value": 870000,
+    "procurement_method": "open_tender",
+    "scope": "central_goods_standard",
+    "publication_date": "2026-01-04",
+    "gem_available": true,
+    "gem_used": true,
+    "gem_purchase_mode": "other",
+    "exception_claimed": false,
+    "bids": [
+      {
+        "vendor_name": "H07-Offer-A",
+        "bid_amount": 842000
+      },
+      {
+        "vendor_name": "H07-Offer-B",
+        "bid_amount": 851000
+      },
+      {
+        "vendor_name": "H07-Offer-C",
+        "bid_amount": 869000
+      },
+      {
+        "vendor_name": "H07-Offer-D",
+        "bid_amount": 879000
+      }
+    ],
+    "selected_vendor": "H07-Offer-A",
+    "selection_reason": "Lowest qualifying GeM catalogue offer by manufacturer comparison.",
+    "documents_available": [
+      "GeM catalogue comparison",
+      "Manufacturer and delivery rows",
+      "Rate certificate",
+      "Approved order"
+    ],
+    "case_notes": "The order was made through the GeM catalogue. The comparison worksheet identifies four different manufacturers meeting the required quality, specification and delivery terms. The buyer selected the lowest qualifying offer. The competent authority recorded approval and the rates were certified reasonable against historic purchases."
+  },
+  {
+    "tender_id": "PG-H08",
+    "title": "Countertop document sealers",
+    "department": "Department of Revenue",
+    "estimated_value": 640000,
+    "procurement_method": "open_tender",
+    "scope": "central_goods_standard",
+    "publication_date": "2026-01-01",
+    "gem_available": true,
+    "gem_used": true,
+    "gem_purchase_mode": "other",
+    "exception_claimed": false,
+    "bids": [
+      {
+        "vendor_name": "H08-Offer-A",
+        "bid_amount": 620000
+      },
+      {
+        "vendor_name": "H08-Offer-B",
+        "bid_amount": 631000
+      },
+      {
+        "vendor_name": "H08-Offer-C",
+        "bid_amount": 638000
+      }
+    ],
+    "selected_vendor": "H08-Offer-A",
+    "selection_reason": "Lowest catalogue quote from the offers listed.",
+    "documents_available": [
+      "Catalogue screenshot",
+      "Manufacturer identifiers",
+      "Price note",
+      "Final order"
+    ],
+    "case_notes": "Three GeM sellers were listed, all for the same qualifying manufacturer. The comparison log confirms that no other manufacturer's products were compared. The buyer ordered the lowest quote through the catalogue. The file explicitly records that the ordinary policy applies and that no authorised exception or competitive GeM tool was used.",
+    "recorded_evidence": {
+      "gem_catalogue": {
+        "qualifying_manufacturer_count": 1,
+        "lowest_qualifying_selected": true,
+        "requirements_met": true,
+        "rates_certified_reasonable": true
+      }
+    }
+  },
+  {
+    "tender_id": "PG-H09",
+    "title": "High-efficiency room cooling units for a document lab",
+    "department": "Ministry of Statistics and Programme Implementation",
+    "estimated_value": 2310000,
+    "procurement_method": "open_tender",
+    "scope": "central_goods_standard",
+    "publication_date": "2026-01-02",
+    "bid_documents_available_date": "2026-01-02",
+    "bid_submission_deadline": "2026-01-27",
+    "bid_opening_date": "2026-01-27",
+    "gem_available": true,
+    "gem_used": true,
+    "gem_purchase_mode": "bid_or_auction",
+    "portal_notice_published": true,
+    "exception_claimed": false,
+    "bids": [
+      {
+        "vendor_name": "H09-Offer-A",
+        "bid_amount": 2230000
+      },
+      {
+        "vendor_name": "H09-Offer-B",
+        "bid_amount": 2275000
+      },
+      {
+        "vendor_name": "H09-Offer-C",
+        "bid_amount": 2290000
+      }
+    ],
+    "selected_vendor": "H09-Offer-A",
+    "selection_reason": "Lowest evaluated responsive offer according to the file.",
+    "documents_available": [
+      "GeM bidding log",
+      "Technical evaluation record",
+      "Disputed rating certificate",
+      "Draft order"
+    ],
+    "case_notes": "The GeM bid disclosed the applicable minimum energy rating and the ranking is otherwise complete. The selected model's rating certificate carries a different model suffix. The vendor claims that both suffixes are covered, but the rating register link is unresolved and the technical team is awaiting manufacturer confirmation. No order has been released."
+  },
+  {
+    "tender_id": "PG-H10",
+    "title": "Custom wheeled bins for archival map transport",
+    "department": "National Archives of India",
+    "estimated_value": 8300000,
+    "procurement_method": "open_tender",
+    "scope": "central_goods_standard",
+    "publication_date": "2026-01-03",
+    "bid_documents_available_date": "2026-01-03",
+    "bid_submission_deadline": "2026-01-28",
+    "bid_opening_date": "2026-01-28",
+    "gem_available": false,
+    "gem_used": false,
+    "portal_notice_published": true,
+    "exception_claimed": false,
+    "bids": [
+      {
+        "vendor_name": "H10-Offer-A",
+        "bid_amount": 7910000
+      },
+      {
+        "vendor_name": "H10-Offer-B",
+        "bid_amount": 8020000
+      },
+      {
+        "vendor_name": "H10-Offer-C",
+        "bid_amount": 8110000
+      }
+    ],
+    "selected_vendor": "H10-Offer-B",
+    "selection_reason": "Lowest responsive bid after the published load-test requirements were applied.",
+    "documents_available": [
+      "GeM search and public notice receipts",
+      "Published load standard",
+      "Bid responsiveness matrix",
+      "Signed approval and award notice"
+    ],
+    "case_notes": "The required dimensions could not be sourced on GeM. The domestic tender and full documents were posted on both platforms and the department site. The lowest quoted bidder failed the same published load-test requirement applied to each bidder. The file records the rejection and verified test compliance for the selected lowest responsive bidder. The competent authority approved the award and the award notice was posted."
+  },
+  {
+    "tender_id": "PG-H11",
+    "title": "Printed dividers for central training kits",
+    "department": "Department of Personnel and Training",
+    "estimated_value": 2250000,
+    "procurement_method": "open_tender",
+    "scope": "central_goods_standard",
+    "publication_date": "2026-01-04",
+    "bid_documents_available_date": "2026-01-04",
+    "bid_submission_deadline": "2026-01-29",
+    "bid_opening_date": "2026-01-29",
+    "gem_available": true,
+    "gem_used": false,
+    "portal_notice_published": true,
+    "exception_claimed": false,
+    "bids": [
+      {
+        "vendor_name": "H11-Offer-A",
+        "bid_amount": 2140000
+      },
+      {
+        "vendor_name": "H11-Offer-B",
+        "bid_amount": 2200000
+      },
+      {
+        "vendor_name": "H11-Offer-C",
+        "bid_amount": 2240000
+      }
+    ],
+    "selected_vendor": "H11-Offer-A",
+    "selection_reason": "Lowest evaluated responsive offer according to the file.",
+    "documents_available": [
+      "GeM matching product report",
+      "External notice and bid comparison",
+      "Signed award minute",
+      "Off-GeM purchase order"
+    ],
+    "case_notes": "A dated catalogue search found multiple available GeM products satisfying the complete specification and delivery schedule. The unit issued a purchase order through its separate tender site. The authority minute confirms that no exemption applied or was sought. The bid comparison otherwise followed the published criteria."
+  },
+  {
+    "tender_id": "PG-H12",
+    "title": "Adapters for an installed soil-sampling instrument",
+    "department": "Geological Survey of India",
+    "estimated_value": 1490000,
+    "procurement_method": "single_source",
+    "scope": "central_goods_standard",
+    "publication_date": "2026-01-01",
+    "gem_available": false,
+    "gem_used": false,
+    "exception_claimed": true,
+    "bids": [
+      {
+        "vendor_name": "H12-Offer-A",
+        "bid_amount": 1435000
+      }
+    ],
+    "selected_vendor": "H12-Offer-A",
+    "selection_reason": "Proposed adapter is intended to preserve compatibility with the installed instrument.",
+    "documents_available": [
+      "Availability search",
+      "Proposed single source justification",
+      "Competing interface drawing",
+      "Cover approval"
+    ],
+    "case_notes": "The unit proposed a single-source order under the compatibility provision and the adapter was unavailable on GeM. A competing manufacturer supplied an interface drawing showing a potentially compatible adapter. There is a signed cover approval but the responsible engineer has not validated the proposed alternative or issued the compatibility opinion. Procurement staff paused the order.",
+    "recorded_evidence": {
+      "approval": "recorded",
+      "single_source": {
+        "basis": "compatibility",
+        "reasons_recorded": true,
+        "competent_technical_advice": false
+      }
+    }
+  }
+]

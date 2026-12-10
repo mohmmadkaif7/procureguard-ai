@@ -9,6 +9,8 @@ CIRCULARS = "https://doe.gov.in/en/orders-circulars/459"
 REFERENCES = {
     "gfr_144": ("GFR 2017 Rule 144 · Fundamental principles", f"{GFR}#page=33",
                 "Efficiency, economy, transparency, fair treatment and competition. Evaluate against disclosed criteria and record decisions."),
+    "gfr_145": ("GFR 2017 Rule 145 · Purchase authority", f"{GFR}#page=34",
+                "The authority competent to incur expenditure may sanction goods purchases under the applicable delegation."),
     "gfr_149": ("GFR 2017 Rule 149 · Government e-Marketplace", f"{GFR}#page=34",
                 "Central Ministries and Departments must buy available goods and services on GeM. For standard goods up to ₹50,000, use an eligible supplier. "
                 "Above ₹50,000 through ₹10 lakh, use the lowest qualifying seller from at least three manufacturers. Bidding is also available. "
@@ -31,6 +33,11 @@ REFERENCES = {
     "gfr_166": ("GFR 2017 Rule 166 · Single tender enquiry", f"{GFR}#page=41",
                 "Permitted grounds include sole manufacture, an emergency requiring a particular source, or compatibility standardisation. "
                 "Emergency requires recorded reasons and competent approval. The proprietary article certificate applies to (i) and (iii)."),
+    "gfr_173": ("GFR 2017 Rule 173 · Transparency and fairness", f"{GFR}#page=43",
+                "Evaluate against published requirements and ordinarily award to an eligible, qualified, responsive bidder. "
+                "Notified electrical appliances must meet the applicable BEE rating."),
+    "gfr_175": ("GFR 2017 Rule 175 · Code of integrity", f"{GFR}#page=46",
+                "Procurement conflicts must be disclosed. Prohibited conduct includes business dealings that can affect a decision and false declarations."),
     "mse_policy": ("Public Procurement Policy for Micro and Small Enterprises, as amended",
                    "https://www.ideas.msme.gov.in/MSME_Ministry_entrepreneurs/PMEGP_bank_loan_finance/old_existing_Schemes.htm",
                    "Where applicable, qualifying MSEs within L1 + 15% can match a non-MSE L1 for a portion of the tender under policy terms. "
@@ -55,7 +62,7 @@ def get_relevant_rules(case: ProcurementCase) -> list[RegulatoryReference]:
             "limited_tender": ["gfr_150", "gfr_161", "gfr_162"],
             "single_source": ["gfr_166"],
         }
-        keys.extend(method_keys[case.procurement_method.value])
+        keys.extend(["gfr_145", "gfr_173", "gfr_175", *method_keys[case.procurement_method.value]])
         if case.estimated_value <= 500_000:
             keys.append("gfr_154_155")
 

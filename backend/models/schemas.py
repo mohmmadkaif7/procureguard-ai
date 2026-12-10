@@ -22,6 +22,40 @@ class VendorBid(BaseModel):
     technical_score: float | None = Field(None, ge=0, le=100, allow_inf_nan=False)
 
 
+class SingleSourceEvidence(BaseModel):
+    """Declared facts from the justification and approvals for a Rule 166 purchase."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    basis: Literal["emergency", "sole_manufacturer", "compatibility"]
+    particular_source_necessary: bool | None = None
+    reasons_recorded: bool | None = None
+    complete_proprietary_certificate: bool | None = None
+    competent_technical_advice: bool | None = None
+
+
+class GeMCatalogueEvidence(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    qualifying_manufacturer_count: int | None = Field(None, ge=0)
+    lowest_qualifying_selected: bool | None = None
+    requirements_met: bool | None = None
+    rates_certified_reasonable: bool | None = None
+
+
+class CaseEvidence(BaseModel):
+    """Optional facts supported by the submitted record, never LLM-generated."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    approval: Literal["recorded", "unverified", "absent"] | None = None
+    evaluator_conflict: Literal["cleared", "disclosed_and_recused", "unresolved", "confirmed_undisclosed"] | None = None
+    selection_eligibility: Literal["meets_requirements", "authorised_exception", "unverified", "fails_without_exception"] | None = None
+    mandatory_specification: Literal["verified", "unverified", "failed"] | None = None
+    gem_catalogue: GeMCatalogueEvidence | None = None
+    single_source: SingleSourceEvidence | None = None
+
+
 class ProcurementCase(BaseModel):
     tender_id: ShortText
     title: ShortText
@@ -44,6 +78,7 @@ class ProcurementCase(BaseModel):
     registered_suppliers_invited: int | None = Field(None, ge=0)
     exception_claimed: bool | None = None
     case_notes: Notes = ""
+    recorded_evidence: CaseEvidence | None = None
 
     @model_validator(mode="after")
     def validate_dates(self) -> Self:
@@ -60,18 +95,11 @@ class ProcurementCase(BaseModel):
         return self
 
 
-class AgentConcern(BaseModel):
-    model_config = ConfigDict(extra="forbid", strict=True)
-
-    kind: Literal["risk", "missing_information"]
-    detail: FindingText
-
-
 class AgentEvaluation(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
 
     evidence: FindingText
-    concerns: list[AgentConcern] = Field(max_length=2)
+    finding: Literal["clear", "risk", "missing_information"]
     recommendation: FindingText
     score: int = Field(ge=0, le=100)
 
@@ -88,12 +116,10 @@ class AgentOpinion(BaseModel):
     @classmethod
     def from_evaluation(cls, agent: str, evaluation: AgentEvaluation) -> Self:
         return cls(
-            agent=agent, stance="review" if evaluation.concerns else "clear",
+            agent=agent, stance="clear" if evaluation.finding == "clear" else "review",
             score=evaluation.score, evidence=evaluation.evidence, recommendation=evaluation.recommendation,
-            risk=" ".join(item.detail for item in evaluation.concerns if item.kind == "risk"),
-            missing_information=" ".join(
-                item.detail for item in evaluation.concerns if item.kind == "missing_information"
-            ),
+            risk=evaluation.evidence if evaluation.finding == "risk" else "",
+            missing_information=evaluation.evidence if evaluation.finding == "missing_information" else "",
         )
 
 

@@ -1,0 +1,26 @@
+{
+  "frozen_at_utc": "2026-12-07T04:30:48.209962+00:00",
+  "case_sha256": "2ffab03467172e673ba67f6434001e27f4336d64ea1c23053bfb57bd7187ba38",
+  "label_sha256": "2056819d299952d77d9a87f3983e9e04bb4e2557d45d2d6db80d6b4e402cf89e",
+  "reference_review_status": "PROVISIONAL",
+  "case_ids": [
+    "PG-H01",
+    "PG-H02",
+    "PG-H03",
+    "PG-H04",
+    "PG-H05",
+    "PG-H06",
+    "PG-H07",
+    "PG-H08",
+    "PG-H09",
+    "PG-H10",
+    "PG-H11",
+    "PG-H12"
+  ],
+  "reference_distribution": {
+    "COMPLIANT": 4,
+    "NON_COMPLIANT": 4,
+    "REVIEW_REQUIRED": 4
+  },
+  "design": "Twelve newly authored synthetic cases, four per class. Reference annotations based on the January 2026 GFR before inference or evaluation on these cases."
+}

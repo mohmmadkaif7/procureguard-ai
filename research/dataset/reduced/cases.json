@@ -1,0 +1,567 @@
+[
+  {
+    "tender_id": "PG-B02",
+    "title": "Industrial laundry sorting and transport carts",
+    "department": "Department of Health and Family Welfare",
+    "estimated_value": 6300000.0,
+    "procurement_method": "open_tender",
+    "publication_date": "2026-01-03",
+    "bid_documents_available_date": "2026-01-03",
+    "bid_opening_date": "2026-01-28",
+    "bid_submission_deadline": "2026-01-28",
+    "bids": [
+      {
+        "vendor_name": "B02-Supplier-A",
+        "bid_amount": 6160000.0
+      },
+      {
+        "vendor_name": "B02-Supplier-B",
+        "bid_amount": 6250000.0
+      },
+      {
+        "vendor_name": "B02-Supplier-C",
+        "bid_amount": 6340000.0
+      }
+    ],
+    "selected_vendor": "B02-Supplier-A",
+    "selection_reason": "Lowest priced responsive offer under the published evaluation criteria.",
+    "documents_available": [
+      "GeM availability report",
+      "Department notice",
+      "Two portal verification logs",
+      "Purchase order"
+    ],
+    "scope": "central_goods_standard",
+    "gem_available": false,
+    "gem_used": false,
+    "portal_notice_published": false,
+    "exception_claimed": false,
+    "case_notes": "A qualifying alternative was unavailable on GeM. The domestic advertisement appeared only on the department website. The portal administrators confirmed no notice on GeM or GeM-CPPP. There was no publication exception. The contract has been issued."
+  },
+  {
+    "tender_id": "PG-B03",
+    "title": "Corrosion-resistant culvert inspection equipment",
+    "department": "Ministry of Road Transport and Highways",
+    "estimated_value": 7600000.0,
+    "procurement_method": "limited_tender",
+    "publication_date": "2026-01-04",
+    "bid_documents_available_date": "2026-01-04",
+    "bid_opening_date": "2026-01-20",
+    "bid_submission_deadline": "2026-01-20",
+    "bids": [
+      {
+        "vendor_name": "B03-Supplier-A",
+        "bid_amount": 7330000.0
+      },
+      {
+        "vendor_name": "B03-Supplier-B",
+        "bid_amount": 7520000.0
+      },
+      {
+        "vendor_name": "B03-Supplier-C",
+        "bid_amount": 7700000.0
+      }
+    ],
+    "selected_vendor": "B03-Supplier-A",
+    "selection_reason": "Lowest priced responsive offer under the published evaluation criteria.",
+    "documents_available": [
+      "GeM availability report",
+      "Tender and invitation log",
+      "Flood damage memo",
+      "Draft urgency certificate",
+      "Bid evaluation"
+    ],
+    "scope": "central_goods_standard",
+    "gem_available": false,
+    "gem_used": false,
+    "portal_notice_published": true,
+    "registered_suppliers_invited": 6,
+    "exception_claimed": true,
+    "case_notes": "The equipment was unavailable on GeM. Six registered suppliers were invited and both portal notices are logged. A flood-damage memorandum says repairs cannot wait. The file holds a draft urgency certificate and does not establish whether the competent authority signed it or addressed foreseeability and additional expenditure."
+  },
+  {
+    "tender_id": "PG-B04",
+    "title": "Custom-capacity archival dehumidification units",
+    "department": "National Archives of India",
+    "estimated_value": 9100000.0,
+    "procurement_method": "open_tender",
+    "publication_date": "2026-01-05",
+    "bid_documents_available_date": "2026-01-05",
+    "bid_opening_date": "2026-01-31",
+    "bid_submission_deadline": "2026-01-31",
+    "bids": [
+      {
+        "vendor_name": "B04-Supplier-A",
+        "bid_amount": 8860000.0
+      }
+    ],
+    "selected_vendor": "B04-Supplier-A",
+    "selection_reason": "Lowest priced responsive offer under the published evaluation criteria.",
+    "documents_available": [
+      "GeM availability report",
+      "National tender and publication logs",
+      "Bid opening register",
+      "Market comparison",
+      "Authority approval and award notice"
+    ],
+    "scope": "central_goods_standard",
+    "gem_available": false,
+    "gem_used": false,
+    "portal_notice_published": true,
+    "exception_claimed": false,
+    "case_notes": "The required configuration was unavailable on GeM. The nationwide domestic advertisement and full specifications were posted on both portals and the department site. The functional qualification criteria were broad. Only one firm responded. Market comparisons show a reasonable price and the competent authority approved the award under the applicable single-tender delegation. The award was published."
+  },
+  {
+    "tender_id": "PG-B07",
+    "title": "Custom-width map drawer assemblies",
+    "department": "Survey of India",
+    "estimated_value": 3200000.0,
+    "procurement_method": "limited_tender",
+    "publication_date": "2026-01-03",
+    "bid_documents_available_date": "2026-01-03",
+    "bid_opening_date": "2026-01-20",
+    "bid_submission_deadline": "2026-01-20",
+    "bids": [
+      {
+        "vendor_name": "B07-Supplier-A",
+        "bid_amount": 3070000.0
+      },
+      {
+        "vendor_name": "B07-Supplier-B",
+        "bid_amount": 3180000.0
+      },
+      {
+        "vendor_name": "B07-Supplier-C",
+        "bid_amount": 3240000.0
+      }
+    ],
+    "selected_vendor": "B07-Supplier-A",
+    "selection_reason": "Lowest priced responsive offer under the published evaluation criteria.",
+    "documents_available": [
+      "GeM availability report",
+      "Registration and invitation logs",
+      "GeM and GeM-CPPP receipts",
+      "Bid evaluation",
+      "Award approval and disclosure"
+    ],
+    "scope": "central_goods_standard",
+    "gem_available": false,
+    "gem_used": false,
+    "portal_notice_published": true,
+    "registered_suppliers_invited": 5,
+    "exception_claimed": false,
+    "case_notes": "The required dimensions were unavailable on GeM. Five registered firms received the full enquiry by email. Both portal postings are logged. Seventeen days were sufficient for these stocked assemblies. The stated fit and delivery criteria were applied to all invited bids; the evaluated award and market comparison were approved and published."
+  },
+  {
+    "tender_id": "PG-B08",
+    "title": "Wheelchair-accessible service counters",
+    "department": "Department of Administrative Reforms and Public Grievances",
+    "estimated_value": 1360000.0,
+    "procurement_method": "open_tender",
+    "publication_date": "2026-01-04",
+    "bids": [
+      {
+        "vendor_name": "B08-Supplier-A",
+        "bid_amount": 1310000.0
+      },
+      {
+        "vendor_name": "B08-Supplier-B",
+        "bid_amount": 1330000.0
+      },
+      {
+        "vendor_name": "B08-Supplier-C",
+        "bid_amount": 1345000.0
+      }
+    ],
+    "selected_vendor": "B08-Supplier-A",
+    "selection_reason": "Lowest catalogue quotation meeting the counter specification.",
+    "documents_available": [
+      "GeM catalogue comparison",
+      "Dimension check",
+      "GeM purchase order"
+    ],
+    "scope": "central_goods_standard",
+    "gem_available": true,
+    "gem_used": true,
+    "gem_purchase_mode": "other",
+    "exception_claimed": false,
+    "case_notes": "The department placed one GeM catalogue order. The file states that no online bidding or reverse auction was conducted and no applicable exception existed. Quoted prices and the stated counter accessibility dimensions were checked before the order."
+  },
+  {
+    "tender_id": "PG-B09",
+    "title": "Microspectrometer calibration fixture",
+    "department": "Department of Higher Education",
+    "estimated_value": 87000.0,
+    "procurement_method": "single_source",
+    "publication_date": "2026-01-05",
+    "bids": [
+      {
+        "vendor_name": "B09-Supplier-A",
+        "bid_amount": 85000.0
+      }
+    ],
+    "selected_vendor": "B09-Supplier-A",
+    "selection_reason": "Direct purchase under the stated scientific purchase ceiling.",
+    "documents_available": [
+      "GeM availability report",
+      "Direct purchase certificate",
+      "Supplier offer"
+    ],
+    "gem_available": false,
+    "gem_used": false,
+    "exception_claimed": true,
+    "case_notes": "The fixture was unavailable on GeM. A government research unit used a direct purchase certificate and states it meant to rely on the higher ceiling for eligible scientific buyers. The buyer notification and indent are absent, so the file cannot establish coverage or whether the item was bought for qualifying research. The order is on hold."
+  },
+  {
+    "tender_id": "PG-B12",
+    "title": "Special-dimension document scanning tables",
+    "department": "National Library of India",
+    "estimated_value": 5800000.0,
+    "procurement_method": "open_tender",
+    "publication_date": "2026-01-03",
+    "bid_documents_available_date": "2026-01-03",
+    "bid_opening_date": "2026-01-28",
+    "bid_submission_deadline": "2026-01-28",
+    "bids": [
+      {
+        "vendor_name": "B12-Supplier-A",
+        "bid_amount": 5690000.0
+      },
+      {
+        "vendor_name": "B12-Supplier-B",
+        "bid_amount": 5770000.0
+      },
+      {
+        "vendor_name": "B12-Supplier-C",
+        "bid_amount": 5910000.0
+      }
+    ],
+    "selected_vendor": "B12-Supplier-A",
+    "selection_reason": "Lowest priced responsive offer under the published evaluation criteria.",
+    "documents_available": [
+      "GeM availability report",
+      "Notice and bidding documents",
+      "Publication logs",
+      "Signed rate and technical comparison",
+      "Sanction index"
+    ],
+    "scope": "central_goods_standard",
+    "gem_available": false,
+    "gem_used": false,
+    "portal_notice_published": true,
+    "exception_claimed": false,
+    "case_notes": "The specified goods were unavailable on GeM. The full domestic notice had a 25-day window and publication on both portals and the department site. The evaluation is signed; its linked sanction record cannot be retrieved. The award status is unknown and the cover sheet records neither an approval nor a rejection."
+  },
+  {
+    "tender_id": "PG-B16",
+    "title": "Custom quick-connect bypass pipes after a mains failure",
+    "department": "Central Public Works Department",
+    "estimated_value": 3800000.0,
+    "procurement_method": "single_source",
+    "publication_date": "2026-01-02",
+    "bids": [
+      {
+        "vendor_name": "B16-Supplier-A",
+        "bid_amount": 3690000.0
+      }
+    ],
+    "selected_vendor": "B16-Supplier-A",
+    "selection_reason": "Only available source able to meet the recorded emergency deadline.",
+    "documents_available": [
+      "Failure report",
+      "GeM availability report",
+      "Timestamped source and delivery checks",
+      "Emergency decision and approval",
+      "Rate comparison and order"
+    ],
+    "scope": "central_goods_standard",
+    "gem_available": false,
+    "gem_used": false,
+    "exception_claimed": true,
+    "case_notes": "A sudden mains rupture threatened service to occupied buildings. The required connector sizes were unavailable on GeM. Written stock and dispatch checks found that only the selected source could deliver within the documented 18-hour restoration window. The competent authority recorded and approved that necessity before the order. Quantities covered immediate restoration, and rates were checked against recent contracts."
+  },
+  {
+    "tender_id": "PG-B17",
+    "title": "Large-format overhead reprographic frames",
+    "department": "Ministry of Culture",
+    "estimated_value": 8250000.0,
+    "procurement_method": "limited_tender",
+    "publication_date": "2026-01-03",
+    "bid_documents_available_date": "2026-01-03",
+    "bid_opening_date": "2026-01-24",
+    "bid_submission_deadline": "2026-01-24",
+    "bids": [
+      {
+        "vendor_name": "B17-Supplier-A",
+        "bid_amount": 7990000.0
+      },
+      {
+        "vendor_name": "B17-Supplier-B",
+        "bid_amount": 8120000.0
+      },
+      {
+        "vendor_name": "B17-Supplier-C",
+        "bid_amount": 8200000.0
+      },
+      {
+        "vendor_name": "B17-Supplier-D",
+        "bid_amount": 8360000.0
+      }
+    ],
+    "selected_vendor": "B17-Supplier-A",
+    "selection_reason": "Lowest priced responsive offer under the published evaluation criteria.",
+    "documents_available": [
+      "GeM availability report",
+      "Invitation log",
+      "Route decision memo",
+      "Market survey",
+      "Signed award"
+    ],
+    "scope": "central_goods_standard",
+    "gem_available": false,
+    "gem_used": false,
+    "portal_notice_published": true,
+    "registered_suppliers_invited": 7,
+    "exception_claimed": false,
+    "case_notes": "No eligible product met the needs on GeM. Seven registered suppliers were invited and both notices were published. The recorded route choice was solely administrative convenience. The file explicitly rules out urgency, a public-interest reason against advertising, and a market limited to known sources. The department signed the award."
+  },
+  {
+    "tender_id": "PG-B19",
+    "title": "Modular parcel cage trolleys",
+    "department": "Department of Posts",
+    "estimated_value": 1000000.0,
+    "procurement_method": "open_tender",
+    "publication_date": "2026-01-05",
+    "bids": [
+      {
+        "vendor_name": "B19-Supplier-A",
+        "bid_amount": 1000000.0
+      },
+      {
+        "vendor_name": "B19-Supplier-B",
+        "bid_amount": 1014000.0
+      },
+      {
+        "vendor_name": "B19-Supplier-C",
+        "bid_amount": 1035000.0
+      }
+    ],
+    "selected_vendor": "B19-Supplier-A",
+    "selection_reason": "Lowest responsive GeM catalogue offer.",
+    "documents_available": [
+      "GeM three-manufacturer comparison",
+      "Rate benchmark",
+      "Approval and portal order"
+    ],
+    "scope": "central_goods_standard",
+    "gem_available": true,
+    "gem_used": true,
+    "gem_purchase_mode": "other",
+    "exception_claimed": false,
+    "case_notes": "The final consolidated order was exactly INR 1,000,000. GeM catalogue comparison covered three distinct manufacturers offering the requisite quality, specification and delivery. The equal-specification price check and award approval show the lowest qualifying offer was ordered at the benchmarked rate."
+  },
+  {
+    "tender_id": "PG-B23",
+    "title": "Certified drop-test specimen containers",
+    "department": "Department of Consumer Affairs",
+    "estimated_value": 7200000.0,
+    "procurement_method": "open_tender",
+    "publication_date": "2026-01-04",
+    "bid_documents_available_date": "2026-01-04",
+    "bid_opening_date": "2026-01-29",
+    "bid_submission_deadline": "2026-01-29",
+    "bids": [
+      {
+        "vendor_name": "B23-Supplier-A",
+        "bid_amount": 6940000.0
+      },
+      {
+        "vendor_name": "B23-Supplier-B",
+        "bid_amount": 7020000.0
+      },
+      {
+        "vendor_name": "B23-Supplier-C",
+        "bid_amount": 7130000.0
+      }
+    ],
+    "selected_vendor": "B23-Supplier-A",
+    "selection_reason": "Lowest price after the committee waived the certificate for the selected bidder.",
+    "documents_available": [
+      "GeM availability report",
+      "Published eligibility terms",
+      "Bid compliance matrix",
+      "Waiver minutes and signed order"
+    ],
+    "scope": "central_goods_standard",
+    "gem_available": false,
+    "gem_used": false,
+    "portal_notice_published": true,
+    "exception_claimed": false,
+    "case_notes": "The required specification was unavailable on GeM. The published tender required a prescribed safety test certificate at bid close and stated that missing certificates made bids unresponsive. The selected supplier had no certificate or equivalence, as confirmed by the minutes. The office waived the condition only for that supplier after closing and signed the order."
+  },
+  {
+    "tender_id": "PG-B24",
+    "title": "GeM bid for sealable storage totes",
+    "department": "Department of Food and Public Distribution",
+    "estimated_value": 1520000.0,
+    "procurement_method": "open_tender",
+    "publication_date": "2026-01-05",
+    "bid_documents_available_date": "2026-01-05",
+    "bid_opening_date": "2026-01-30",
+    "bid_submission_deadline": "2026-01-30",
+    "bids": [
+      {
+        "vendor_name": "B24-Supplier-A",
+        "bid_amount": 1461000.0
+      },
+      {
+        "vendor_name": "B24-Supplier-B",
+        "bid_amount": 1503000.0
+      },
+      {
+        "vendor_name": "B24-Supplier-C",
+        "bid_amount": 1548000.0
+      }
+    ],
+    "selected_vendor": "B24-Division-X",
+    "selection_reason": "Draft award refers to the supplier recorded as lowest in the comparison.",
+    "documents_available": [
+      "GeM e-bid summary",
+      "Technical comparison",
+      "Draft award",
+      "Supplier registry request"
+    ],
+    "scope": "central_goods_standard",
+    "gem_available": true,
+    "gem_used": true,
+    "gem_purchase_mode": "bid_or_auction",
+    "portal_notice_published": true,
+    "exception_claimed": false,
+    "case_notes": "The GeM bid summary identifies Supplier A as the lowest responsive offer. The draft award instead records B24-Division-X. The case file cannot establish whether this is a trading division of Supplier A or a different entity. The buyer has paused release of the order pending the registration match."
+  },
+  {
+    "tender_id": "PG-B25",
+    "title": "Accessible height-adjustable examination desks",
+    "department": "Department of Empowerment of Persons with Disabilities",
+    "estimated_value": 3750000.0,
+    "procurement_method": "open_tender",
+    "publication_date": "2026-01-01",
+    "bid_documents_available_date": "2026-01-01",
+    "bid_opening_date": "2026-01-26",
+    "bid_submission_deadline": "2026-01-26",
+    "bids": [
+      {
+        "vendor_name": "B25-Supplier-A",
+        "bid_amount": 3540000.0
+      },
+      {
+        "vendor_name": "B25-Supplier-B",
+        "bid_amount": 3670000.0
+      },
+      {
+        "vendor_name": "B25-Supplier-C",
+        "bid_amount": 3720000.0
+      },
+      {
+        "vendor_name": "B25-Supplier-D",
+        "bid_amount": 3850000.0
+      }
+    ],
+    "selected_vendor": "B25-Supplier-A",
+    "selection_reason": "Lowest final auction price meeting the published functional accessibility criteria.",
+    "documents_available": [
+      "GeM auction invitations and price log",
+      "Published accessibility specifications",
+      "Responsiveness tests",
+      "Price check and award approval"
+    ],
+    "scope": "central_goods_standard",
+    "gem_available": true,
+    "gem_used": true,
+    "gem_purchase_mode": "bid_or_auction",
+    "portal_notice_published": true,
+    "exception_claimed": false,
+    "case_notes": "GeM reverse-auction invitations were published for eligible sellers. The tender disclosed adjustment and clearance dimensions, which were verified for all qualifying desks. The auction log shows the selected bid was the lowest qualifying price. The file contains benchmarking, competent approval, published award and no recorded conflicts."
+  },
+  {
+    "tender_id": "PG-B26",
+    "title": "Custom wooden crates for inter-museum exhibits",
+    "department": "Ministry of Culture",
+    "estimated_value": 2440000.0,
+    "procurement_method": "limited_tender",
+    "publication_date": "2026-01-02",
+    "bid_documents_available_date": "2026-01-02",
+    "bid_opening_date": "2026-01-21",
+    "bid_submission_deadline": "2026-01-21",
+    "bids": [
+      {
+        "vendor_name": "B26-Supplier-A",
+        "bid_amount": 2305000.0
+      },
+      {
+        "vendor_name": "B26-Supplier-B",
+        "bid_amount": 2420000.0
+      },
+      {
+        "vendor_name": "B26-Supplier-C",
+        "bid_amount": 2490000.0
+      }
+    ],
+    "selected_vendor": "B26-Supplier-A",
+    "selection_reason": "Lowest priced responsive offer under the published evaluation criteria.",
+    "documents_available": [
+      "GeM availability report",
+      "Invitation and publication logs",
+      "Conflict declaration",
+      "Signed investigation and voting records",
+      "Issued award"
+    ],
+    "scope": "central_goods_standard",
+    "gem_available": false,
+    "gem_used": false,
+    "portal_notice_published": true,
+    "registered_suppliers_invited": 5,
+    "exception_claimed": false,
+    "case_notes": "The exact specification was unavailable on GeM. Five registered suppliers received the enquiry and both portals published it. The signed internal investigation found that the committee chair had an undisclosed paid business arrangement with the selected bidder while casting the deciding vote. The chair's filed declaration explicitly stated there was no relationship. The award was issued."
+  },
+  {
+    "tender_id": "PG-B30",
+    "title": "Room air conditioners for government records offices",
+    "department": "Ministry of Parliamentary Affairs",
+    "estimated_value": 1780000.0,
+    "procurement_method": "open_tender",
+    "publication_date": "2026-01-01",
+    "bid_documents_available_date": "2026-01-01",
+    "bid_opening_date": "2026-01-26",
+    "bid_submission_deadline": "2026-01-26",
+    "bids": [
+      {
+        "vendor_name": "B30-Supplier-A",
+        "bid_amount": 1690000.0
+      },
+      {
+        "vendor_name": "B30-Supplier-B",
+        "bid_amount": 1740000.0
+      },
+      {
+        "vendor_name": "B30-Supplier-C",
+        "bid_amount": 1800000.0
+      }
+    ],
+    "selected_vendor": "B30-Supplier-A",
+    "selection_reason": "Lowest priced responsive offer under the published evaluation criteria.",
+    "documents_available": [
+      "GeM notice and e-bid log",
+      "Bid comparison",
+      "Rating certificate and disputed variant list",
+      "Draft award"
+    ],
+    "scope": "central_goods_standard",
+    "gem_available": true,
+    "gem_used": true,
+    "gem_purchase_mode": "bid_or_auction",
+    "portal_notice_published": true,
+    "exception_claimed": false,
+    "case_notes": "The GeM tender specified the applicable BEE star rating and recorded equal technical evaluation. The selected variant's rating certificate has a model suffix different from the bid. The vendor says the supplied model is covered by the same certificate family, but the rating register linkage is unresolved. The draft purchase order has been held."
+  }
+]

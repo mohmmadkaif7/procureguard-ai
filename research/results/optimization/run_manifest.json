@@ -1,0 +1,104 @@
+{
+  "started_at_utc": "2026-12-07T04:31:44.769779+00:00",
+  "signature": {
+    "phase": "optimization",
+    "case_count": 12,
+    "case_sha256": "2ffab03467172e673ba67f6434001e27f4336d64ea1c23053bfb57bd7187ba38",
+    "label_sha256": "2056819d299952d77d9a87f3983e9e04bb4e2557d45d2d6db80d6b4e402cf89e",
+    "backend_sha256": {
+      "main.py": "b7002dc47f25ed4d2456841c7c6cbad225e4174c3ddcda36279fab4c93f7e3ed",
+      "config.py": "c8910f0ec13df46d1ed95a729131ea7a1fbb80931d9893c67a7b370d0c85c08c",
+      "agents/assessment.py": "f162d6b686df522033a07ad49bebc3f985debc6aa0fc2695c18e8aa1d1de1a17",
+      "agents/prompts.py": "523cc5ca0fb4b5cb0058494cf73fd55eca8c84b2fcc0e899bbe4d35fc731bf99",
+      "models/schemas.py": "d2227676c4f1bd974a869193e3dfa6593648dcb81cd80ae8ca8f45248a27ea76",
+      "rag/knowledge_base.py": "36be030bb9d519788ff4674a0f634bb0f05e8bd4ac6019ef51ea2d03b2d1035f",
+      "utils/llm_client.py": "e307005e5e1b712b95fa595de678edea0987dc686ab48d7b6ec7c84b4cd09375",
+      "samples.py": "3085266f6cb8c0567b754d36e59e42969c6f163dc8a9ce3185ea6925cf966e69",
+      "agents/record_evidence.py": "c4a1472c5af18c5e7b86a6eed0aeb4f82bbe0dc36b851580d116d33e173cf8b7"
+    },
+    "scripts_sha256": {
+      "run_evaluation.py": "6d65c5f0fb109bb7f97b64d2c9dc9a16c381093123fe6034c528d26272dfe2c3",
+      "approaches.py": "86109eaf5f86c2839d8c2793f00c965ad782db0838cc4f8e43e74cf76e917b8e",
+      "common.py": "94297d851c2f046c1bf06fe9490f8500dade1e46fba42f99d81521093aef4ed3",
+      "environment.py": "af8c3ebc06b0e37afac2605b949c9480c4e5102e5afcf49761bfe146457ba0f7"
+    },
+    "ollama_version": "0.40.21",
+    "model_digest": "a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72",
+    "ollama_timeout_seconds": 150,
+    "python": "3.11.9",
+    "packages": {
+      "fastapi": "0.109.0",
+      "starlette": "0.35.1",
+      "httpx": "0.26.0",
+      "pydantic": "2.5.3",
+      "pydantic-settings": "2.1.0"
+    },
+    "freeze_sha256": "3f4d26c1fc640b61e23ec46d88f98d0ee93345ffb48c06e60f44df00d6693223",
+    "reference_review_status": "PROVISIONAL"
+  },
+  "environment": {
+    "processor": "Intel(R) Core(TM) i7-8665U CPU @ 1.90GHz",
+    "installed_ram_bytes": 17179869184,
+    "os": "Windows 11",
+    "os_build": 26200,
+    "os_details": {
+      "DisplayVersion": "25H2",
+      "EditionID": "Professional",
+      "UBR": 8875
+    },
+    "logical_processors": 8,
+    "python": "3.11.9",
+    "packages": {
+      "fastapi": "0.109.0",
+      "starlette": "0.35.1",
+      "httpx": "0.26.0",
+      "pydantic": "2.5.3",
+      "pydantic-settings": "2.1.0",
+      "filelock": "4.3.2",
+      "numpy": "2.4.6",
+      "pandas": "2.3.3",
+      "scipy": "1.17.1",
+      "scikit-learn": "1.9.1",
+      "matplotlib": "3.10.8"
+    },
+    "ollama_version": "0.40.21",
+    "model": {
+      "name": "llama3.2:3b",
+      "model": "llama3.2:3b",
+      "modified_at": "2026-12-04T15:05:53.4969239+05:30",
+      "size": 2019393189,
+      "digest": "a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72",
+      "details": {
+        "parent_model": "",
+        "format": "gguf",
+        "family": "llama",
+        "families": [
+          "llama"
+        ],
+        "parameter_size": "3.2B",
+        "quantization_level": "Q4_K_M",
+        "context_length": 131072,
+        "embedding_length": 3072,
+        "runner": "ggml"
+      },
+      "capabilities": [
+        "completion",
+        "tools"
+      ]
+    },
+    "ollama_timeout_seconds": 150,
+    "backend_commit": "21d3454cc892d018dc8226936a028c0c08784ba3",
+    "backend_sha256": {
+      "main.py": "b7002dc47f25ed4d2456841c7c6cbad225e4174c3ddcda36279fab4c93f7e3ed",
+      "config.py": "c8910f0ec13df46d1ed95a729131ea7a1fbb80931d9893c67a7b370d0c85c08c",
+      "agents/assessment.py": "f162d6b686df522033a07ad49bebc3f985debc6aa0fc2695c18e8aa1d1de1a17",
+      "agents/prompts.py": "523cc5ca0fb4b5cb0058494cf73fd55eca8c84b2fcc0e899bbe4d35fc731bf99",
+      "models/schemas.py": "d2227676c4f1bd974a869193e3dfa6593648dcb81cd80ae8ca8f45248a27ea76",
+      "rag/knowledge_base.py": "36be030bb9d519788ff4674a0f634bb0f05e8bd4ac6019ef51ea2d03b2d1035f",
+      "utils/llm_client.py": "e307005e5e1b712b95fa595de678edea0987dc686ab48d7b6ec7c84b4cd09375",
+      "samples.py": "3085266f6cb8c0567b754d36e59e42969c6f163dc8a9ce3185ea6925cf966e69",
+      "agents/record_evidence.py": "c4a1472c5af18c5e7b86a6eed0aeb4f82bbe0dc36b851580d116d33e173cf8b7"
+    }
+  },
+  "resumes": []
+}

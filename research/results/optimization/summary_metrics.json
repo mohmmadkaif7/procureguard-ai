@@ -1,0 +1,87 @@
+{
+  "phase": "optimization",
+  "reference_case_count": 12,
+  "dataset_distribution": {
+    "COMPLIANT": 4,
+    "NON_COMPLIANT": 4,
+    "REVIEW_REQUIRED": 4
+  },
+  "reference_classes": [
+    "COMPLIANT",
+    "NON_COMPLIANT",
+    "REVIEW_REQUIRED"
+  ],
+  "prediction_classes": [
+    "COMPLIANT",
+    "NON_COMPLIANT",
+    "REVIEW_REQUIRED",
+    "FAILURE"
+  ],
+  "approaches": {
+    "C": {
+      "attempted": 12,
+      "completed": 12,
+      "failed": 0,
+      "accuracy": 0.9166666666666666,
+      "macro_precision": 0.9333333333333332,
+      "macro_recall": 0.9166666666666666,
+      "macro_f1": 0.9153439153439153,
+      "weighted_f1": 0.9153439153439153,
+      "completion_rate": 1.0,
+      "failure_rate": 0.0,
+      "false_approvals": 0,
+      "noncompliant_reference_count": 4,
+      "false_approval_rate": 0.0,
+      "mean_seconds": 168.50862448333405,
+      "median_seconds": 167.11134559998754,
+      "total_seconds": 2022.1034938000084,
+      "mean_completed_seconds": 168.50862448333405,
+      "total_llm_calls": 72,
+      "mean_llm_calls": 6.0,
+      "total_prompt_characters": 216647,
+      "reported_prompt_tokens": 46637,
+      "reported_output_tokens": 5514,
+      "per_class": {
+        "COMPLIANT": {
+          "precision": 1.0,
+          "recall": 0.75,
+          "f1": 0.8571428571428571,
+          "support": 4
+        },
+        "NON_COMPLIANT": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 4
+        },
+        "REVIEW_REQUIRED": {
+          "precision": 0.8,
+          "recall": 1.0,
+          "f1": 0.8888888888888888,
+          "support": 4
+        }
+      },
+      "confusion_matrix": [
+        [
+          3,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          4,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          4,
+          0
+        ]
+      ]
+    }
+  },
+  "reference_review_status": "PROVISIONAL"
+}

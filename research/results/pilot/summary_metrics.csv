@@ -1,0 +1,4 @@
+approach,approach_name,attempted,completed,failed,accuracy,macro_precision,macro_recall,macro_f1,weighted_f1,completion_rate,failure_rate,false_approvals,noncompliant_reference_count,false_approval_rate,mean_seconds,median_seconds,total_seconds,mean_completed_seconds,total_llm_calls,mean_llm_calls,total_prompt_characters,reported_prompt_tokens,reported_output_tokens
+A,Rule-based,3,3,0,1.0,1.0,1.0,1.0,1.0,1.0,0.0,0,1,0.0,0.0001729666740478327,0.00018629999249242246,0.0005189000221434981,0.0001729666740478327,0,0.0,0,0,0
+B,Single-agent LLM,3,3,0,0.3333333333333333,0.16666666666666666,0.3333333333333333,0.2222222222222222,0.2222222222222222,1.0,0.0,1,1,1.0,40.86400403332664,42.32320489999256,122.59201209997991,40.86400403332664,3,1.0,11864,2481,360
+C,ProcureGuard AI,3,3,0,1.0,1.0,1.0,1.0,1.0,1.0,0.0,0,1,0.0,180.34400859999974,178.7570745999983,541.0320257999992,180.34400859999974,18,6.0,54771,11814,2086

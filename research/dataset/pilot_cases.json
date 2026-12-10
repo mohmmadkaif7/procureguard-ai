@@ -1,0 +1,68 @@
+[
+  {
+    "tender_id": "PG-P01",
+    "title": "Fire-rated archive cabinets",
+    "department": "National Archives of India (synthetic scenario)",
+    "estimated_value": 7800000,
+    "procurement_method": "open_tender",
+    "scope": "central_goods_standard",
+    "publication_date": "2026-01-05",
+    "bid_documents_available_date": "2026-01-05",
+    "bid_submission_deadline": "2026-01-30",
+    "bid_opening_date": "2026-01-30",
+    "gem_available": false,
+    "gem_used": false,
+    "portal_notice_published": true,
+    "exception_claimed": false,
+    "bids": [
+      {"vendor_name": "P01-Supplier-A", "bid_amount": 7580000},
+      {"vendor_name": "P01-Supplier-B", "bid_amount": 7720000},
+      {"vendor_name": "P01-Supplier-C", "bid_amount": 7900000}
+    ],
+    "selected_vendor": "P01-Supplier-A",
+    "selection_reason": "Lowest priced technically responsive offer under the published evaluation criteria.",
+    "documents_available": ["GeM availability and past transaction report", "Tender and publication logs", "Bid comparison and market price analysis", "Conflict declarations", "Competent authority award approval", "Published award notice"],
+    "case_notes": "The required specification was unavailable on GeM. Complete documents and the notice were posted on GeM-CPPP and the department site, and the notice appeared on GeM. The domestic tender received three eligible bids. The evaluation applied the same disclosed criteria, benchmarked rates against past purchases, and recorded no conflicts. Competent authority approved the selection and the department disclosed the award. Supply only."
+  },
+  {
+    "tender_id": "PG-P02",
+    "title": "Barcode labels for postal sorting trays",
+    "department": "Department of Posts (synthetic scenario)",
+    "estimated_value": 1840000,
+    "procurement_method": "open_tender",
+    "scope": "central_goods_standard",
+    "publication_date": "2026-01-02",
+    "bid_documents_available_date": "2026-01-02",
+    "bid_submission_deadline": "2026-01-27",
+    "bid_opening_date": "2026-01-27",
+    "gem_available": true,
+    "gem_used": false,
+    "portal_notice_published": true,
+    "exception_claimed": false,
+    "bids": [
+      {"vendor_name": "P02-Supplier-A", "bid_amount": 1760000},
+      {"vendor_name": "P02-Supplier-B", "bid_amount": 1810000}
+    ],
+    "selected_vendor": "P02-Supplier-A",
+    "selection_reason": "Lowest priced responsive offer under the published criteria.",
+    "documents_available": ["GeM catalogue match report", "Open tender and publication logs", "Bid evaluation", "Competent authority award approval"],
+    "case_notes": "Several GeM listings met the complete specification and delivery schedule. The department used its outside-GeM tender workflow and issued the contract there. The file records that no applicable exemption was available or sought. Two bids met the same disclosed criteria."
+  },
+  {
+    "tender_id": "PG-P03",
+    "title": "Replacement pump drives for an existing filtration plant",
+    "department": "Central Ground Water Board (synthetic scenario)",
+    "estimated_value": 3400000,
+    "procurement_method": "single_source",
+    "scope": "central_goods_standard",
+    "publication_date": "2026-01-16",
+    "gem_available": false,
+    "gem_used": false,
+    "exception_claimed": true,
+    "bids": [{"vendor_name": "P03-Supplier-A", "bid_amount": 3270000}],
+    "selected_vendor": "P03-Supplier-A",
+    "selection_reason": "The maintenance unit says the incumbent drive is needed for compatibility.",
+    "documents_available": ["GeM availability and past transaction report", "Maintenance memo", "Supplier quotation", "Rate comparison note", "Proprietary Article Certificate index entry"],
+    "case_notes": "The shared file contains an index entry for a signed certificate but no copy. The date and signatory cannot be verified. The maintenance memo mentions a technical compatibility opinion and a competent authority approval stored separately. It is unclear whether either was completed before the intended purchase."
+  }
+]

@@ -32,10 +32,10 @@ app.add_middleware(
 
 AGENTS = {
     "transparency": (TRANSPARENCY_AGENT_PROMPT, {"gfr_144", "article_19", "gfr_161", "gfr_162"}),
-    "equity": (EQUITY_AGENT_PROMPT, {"gfr_144", "article_14", "gfr_153", "mse_policy"}),
+    "equity": (EQUITY_AGENT_PROMPT, {"gfr_173", "gfr_153", "mse_policy"}),
     "legality": (LEGALITY_AGENT_PROMPT, {"gfr_149", "gfr_154_155", "gfr_161", "gfr_162", "gfr_166"}),
-    "accountability": (ACCOUNTABILITY_AGENT_PROMPT, {"gfr_144", "gfr_166"}),
-    "social_justice": (SOCIAL_JUSTICE_AGENT_PROMPT, {"article_48a"}),
+    "accountability": (ACCOUNTABILITY_AGENT_PROMPT, {"gfr_145", "gfr_166", "gfr_175"}),
+    "social_justice": (SOCIAL_JUSTICE_AGENT_PROMPT, {"gfr_173", "article_48a"}),
 }
 Progress = Callable[[dict], Awaitable[None]]
 
@@ -52,10 +52,19 @@ async def no_progress(event: dict) -> None:
 
 
 async def assess(case: ProcurementCase, progress: Progress = no_progress) -> AnalysisResult:
-    await progress({"status": "info", "message": "Checking local model availability."})
-    await check_ollama()
     references = get_relevant_rules(case)
     evidence = check_evidence(case)
+    await progress({"status": "info", "message": "Checking local model availability."})
+    try:
+        await check_ollama()
+    except OllamaError as exc:
+        if not evidence.violations:
+            raise
+        failures = dict.fromkeys(AGENT_LABELS, str(exc))
+        return AnalysisResult(
+            case_id=case.tender_id, agent_opinions={}, failed_agents=failures,
+            verdict=build_verdict(evidence, {}, failures), regulatory_references=references,
+        )
     case_context = case.model_dump_json(exclude_none=True, exclude_defaults=True)
     rules_result = [finding.message for finding in evidence.violations] + evidence.missing
     opinions = {}

@@ -1,0 +1,100 @@
+{
+  "started_at_utc": "2026-12-06T15:02:25.779945+00:00",
+  "signature": {
+    "phase": "pilot",
+    "case_count": 3,
+    "case_sha256": "e2271990a85b65f93213b06a27b894eec9ebcdda9964042efb391cb5bcf5ba73",
+    "label_sha256": "84c02fe410c5eb693f3330ba20a16e42befa122d10c340fb3dad832594f80f01",
+    "backend_sha256": {
+      "main.py": "66ea7f416c3f0d76c3bcb2d20e0a7ec4089c28b510753743a8e0f68c6465bdc6",
+      "config.py": "c8910f0ec13df46d1ed95a729131ea7a1fbb80931d9893c67a7b370d0c85c08c",
+      "agents/assessment.py": "9c0722f4e72661cea1fda30175219c8a7ee384192ea649261542bd7f1f5c0de3",
+      "agents/prompts.py": "5bc2320c89336dc3a069cbd04b539b9a42a74aa2e5ccc569f0e852459a410351",
+      "models/schemas.py": "6513c0d450292ef70155a0e7cb97eb6c3cd178c29b719e8c4c67c9300c155e38",
+      "rag/knowledge_base.py": "a3314fc9b904b0f6c6ae23a0830bc6229e4bbeea9441fb7ea31b5de3627c73c7",
+      "utils/llm_client.py": "e307005e5e1b712b95fa595de678edea0987dc686ab48d7b6ec7c84b4cd09375",
+      "samples.py": "3085266f6cb8c0567b754d36e59e42969c6f163dc8a9ce3185ea6925cf966e69"
+    },
+    "scripts_sha256": {
+      "run_evaluation.py": "cfd4fdc8cce3dc38c5a51a6a954048be8b31bb62444c9688bb8c04bdf0face8b",
+      "approaches.py": "86109eaf5f86c2839d8c2793f00c965ad782db0838cc4f8e43e74cf76e917b8e",
+      "common.py": "252731b879a5bfeed257e4bee05a682253b2274f80c0e1860e69ec0ef55f5494",
+      "environment.py": "517d5a508e6df7dfad08c73fbd60710a458c65b19e0391b96345b1712a6e3d0c"
+    },
+    "ollama_version": "0.40.21",
+    "model_digest": "a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72",
+    "ollama_timeout_seconds": 150,
+    "python": "3.11.9",
+    "packages": {
+      "fastapi": "0.109.0",
+      "starlette": "0.35.1",
+      "httpx": "0.26.0",
+      "pydantic": "2.5.3",
+      "pydantic-settings": "2.1.0"
+    }
+  },
+  "environment": {
+    "processor": "Intel(R) Core(TM) i7-8665U CPU @ 1.90GHz",
+    "installed_ram_bytes": 17179869184,
+    "os": "Windows 11",
+    "os_build": 26200,
+    "os_details": {
+      "DisplayVersion": "25H2",
+      "EditionID": "Professional",
+      "UBR": 8875
+    },
+    "logical_processors": 8,
+    "python": "3.11.9",
+    "packages": {
+      "fastapi": "0.109.0",
+      "starlette": "0.35.1",
+      "httpx": "0.26.0",
+      "pydantic": "2.5.3",
+      "pydantic-settings": "2.1.0",
+      "filelock": "4.3.2",
+      "numpy": "2.4.6",
+      "pandas": "2.3.3",
+      "scipy": "1.17.1",
+      "scikit-learn": "1.9.1",
+      "matplotlib": "3.10.8"
+    },
+    "ollama_version": "0.40.21",
+    "model": {
+      "name": "llama3.2:3b",
+      "model": "llama3.2:3b",
+      "modified_at": "2026-12-04T15:05:53.4969239+05:30",
+      "size": 2019393189,
+      "digest": "a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72",
+      "details": {
+        "parent_model": "",
+        "format": "gguf",
+        "family": "llama",
+        "families": [
+          "llama"
+        ],
+        "parameter_size": "3.2B",
+        "quantization_level": "Q4_K_M",
+        "context_length": 131072,
+        "embedding_length": 3072,
+        "runner": "ggml"
+      },
+      "capabilities": [
+        "completion",
+        "tools"
+      ]
+    },
+    "ollama_timeout_seconds": 150,
+    "backend_commit": "21d3454cc892d018dc8226936a028c0c08784ba3",
+    "backend_sha256": {
+      "main.py": "66ea7f416c3f0d76c3bcb2d20e0a7ec4089c28b510753743a8e0f68c6465bdc6",
+      "config.py": "c8910f0ec13df46d1ed95a729131ea7a1fbb80931d9893c67a7b370d0c85c08c",
+      "agents/assessment.py": "9c0722f4e72661cea1fda30175219c8a7ee384192ea649261542bd7f1f5c0de3",
+      "agents/prompts.py": "5bc2320c89336dc3a069cbd04b539b9a42a74aa2e5ccc569f0e852459a410351",
+      "models/schemas.py": "6513c0d450292ef70155a0e7cb97eb6c3cd178c29b719e8c4c67c9300c155e38",
+      "rag/knowledge_base.py": "a3314fc9b904b0f6c6ae23a0830bc6229e4bbeea9441fb7ea31b5de3627c73c7",
+      "utils/llm_client.py": "e307005e5e1b712b95fa595de678edea0987dc686ab48d7b6ec7c84b4cd09375",
+      "samples.py": "3085266f6cb8c0567b754d36e59e42969c6f163dc8a9ce3185ea6925cf966e69"
+    }
+  },
+  "resumes": []
+}

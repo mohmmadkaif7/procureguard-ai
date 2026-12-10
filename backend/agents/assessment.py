@@ -3,10 +3,13 @@
 from dataclasses import dataclass, field
 from datetime import date
 
-from models.schemas import AgentOpinion, CourtVerdict, ProcurementCase, ProcurementMethod, RuleFinding
+from agents.record_evidence import APPROVAL, RecordText
+from models.schemas import AgentOpinion, CaseEvidence, CourtVerdict, ProcurementCase, ProcurementMethod, RuleFinding
 
 THRESHOLD_AMENDMENT = date(2024, 7, 10)
 STANDARD_TENDER_LIMIT = 5_000_000
+GEM_DIRECT_LIMIT = 50_000
+GEM_CATALOGUE_LIMIT = 1_000_000
 
 AGENT_LABELS = {
     "transparency": "Transparency",
@@ -49,7 +52,10 @@ def check_evidence(case: ProcurementCase) -> EvidenceCheck:
         check.missing.append("Establish the rules in force at the start date before applying the current thresholds.")
         return check
 
-    check_gem(case, check)
+    record = RecordText.from_case(case)
+    facts = case.recorded_evidence or CaseEvidence()
+    check_case_record(case, check, facts, record)
+    check_gem(case, check, facts, record)
     method = case.procurement_method
     if method == ProcurementMethod.LIMITED_TENDER:
         if case.exception_claimed is True or (
@@ -76,7 +82,7 @@ def check_evidence(case: ProcurementCase) -> EvidenceCheck:
                 "gfr_166", "The record declares no permitted basis for the single-source route.",
                 "Use a competitive route or document a supported Rule 166 ground and required approvals.",
             )
-        else:
+        elif not single_source_supported(facts, record):
             check.missing.append("Verify the Rule 166 ground, supporting records, and competent authority approval.")
     elif case.exception_claimed is True:
         check.missing.append("Verify the claimed procurement exception and its supporting approval.")
@@ -104,7 +110,56 @@ def check_evidence(case: ProcurementCase) -> EvidenceCheck:
     return check
 
 
-def check_gem(case: ProcurementCase, check: EvidenceCheck) -> None:
+def check_case_record(case: ProcurementCase, check: EvidenceCheck, facts: CaseEvidence, record: RecordText) -> None:
+    if facts.approval in {"unverified", "absent"} or record.uncertain(APPROVAL):
+        check.missing.append("Verify the competent authority's expenditure sanction or award approval under Rule 145.")
+
+    conflict = facts.evaluator_conflict
+    confirmed_text = record.confirmed_conflict()
+    if conflict == "confirmed_undisclosed" or (conflict is None and confirmed_text):
+        check.violation(
+            "gfr_175", "The record establishes an undisclosed evaluator conflict during the procurement decision.",
+            "Refer the conflict and affected evaluation for authorised integrity review before relying on the award.",
+        )
+    elif conflict == "unresolved" or confirmed_text or record.unresolved_conflict():
+        check.missing.append("Reconcile the reported evaluator conflict, disclosure and participation under Rule 175.")
+
+    if not case.selected_vendor:
+        return
+    eligibility = facts.selection_eligibility
+    waived = record.selective_eligibility_waiver()
+    if eligibility == "fails_without_exception" or (eligibility is None and waived):
+        check.violation(
+            "gfr_173", "The proposed supplier fails a published mandatory requirement without an authorised exception.",
+            "Apply the disclosed eligibility requirements consistently and re-evaluate the recommendation.",
+        )
+    elif eligibility == "unverified" or waived:
+        check.missing.append("Reconcile the selected bidder's mandatory eligibility and the basis of any waiver.")
+    if facts.mandatory_specification == "failed":
+        check.violation(
+            "gfr_173", "The selected offer is documented as failing an applicable mandatory specification.",
+            "Verify the actual offered model and re-evaluate against the disclosed specification.",
+        )
+    elif facts.mandatory_specification == "unverified" or record.unresolved_specification():
+        check.missing.append("Verify that the mandatory specification or certificate covers the selected offer.")
+
+
+def single_source_supported(facts: CaseEvidence, record: RecordText) -> bool:
+    source = facts.single_source
+    if facts.approval in {"unverified", "absent"} or record.uncertain(APPROVAL):
+        return False
+    if source is None:
+        return record.emergency_supported()
+    if not (source.particular_source_necessary is True and source.reasons_recorded is True and facts.approval == "recorded"):
+        return False
+    if source.basis == "emergency":
+        return True
+    return source.complete_proprietary_certificate is True and (
+        source.basis == "sole_manufacturer" or source.competent_technical_advice is True
+    )
+
+
+def check_gem(case: ProcurementCase, check: EvidenceCheck, facts: CaseEvidence, record: RecordText) -> None:
     if case.gem_available is None or case.gem_used is None:
         check.missing.append("Confirm GeM availability and whether the purchase was conducted on GeM.")
     elif case.gem_available and not case.gem_used:
@@ -115,7 +170,9 @@ def check_gem(case: ProcurementCase, check: EvidenceCheck) -> None:
             )
         else:
             check.missing.append("Verify a valid exemption for the off-GeM purchase.")
-    elif case.gem_used and case.estimated_value > 1_000_000:
+    elif case.gem_used and case.gem_available is False:
+        check.missing.append("Reconcile the reported GeM purchase with the reported lack of GeM availability.")
+    elif case.gem_used and case.estimated_value > GEM_CATALOGUE_LIMIT:
         if not case.gem_purchase_mode:
             check.missing.append("Verify the GeM online bidding or reverse auction record.")
         elif case.gem_purchase_mode != "bid_or_auction":
@@ -126,10 +183,36 @@ def check_gem(case: ProcurementCase, check: EvidenceCheck) -> None:
                 )
             else:
                 check.missing.append("Verify the GeM purchasing route and any applicable exception.")
-    elif case.gem_used:
-        check.missing.append("Verify the applicable lower-value GeM route and supplier comparison manually.")
-    if case.gem_used and case.gem_available is False:
-        check.missing.append("Reconcile the reported GeM purchase with the reported lack of GeM availability.")
+    elif case.gem_used and case.gem_purchase_mode != "bid_or_auction":
+        check_catalogue(case, check, facts, record)
+
+
+def check_catalogue(case: ProcurementCase, check: EvidenceCheck, facts: CaseEvidence, record: RecordText) -> None:
+    if case.gem_purchase_mode is None:
+        check.missing.append("Identify the GeM catalogue, online bidding or reverse auction route.")
+        return
+    comparison_required = case.estimated_value > GEM_DIRECT_LIMIT
+    catalogue = facts.gem_catalogue
+    if catalogue is None:
+        if not record.catalogue_supported(comparison_required=comparison_required):
+            check.missing.append("Verify Rule 149 catalogue requirements, rate reasonableness and any required manufacturer comparison.")
+        return
+
+    count = catalogue.qualifying_manufacturer_count
+    if catalogue.requirements_met is False or (
+        comparison_required and ((count is not None and count < 3) or catalogue.lowest_qualifying_selected is False)
+    ):
+        if case.exception_claimed is False:
+            check.violation(
+                "gfr_149", "The GeM catalogue record fails an applicable selection or manufacturer comparison requirement.",
+                "Confirm the applicable GeM route and repeat the comparison if required.",
+            )
+        else:
+            check.missing.append("Verify the GeM catalogue shortfall and applicability of any exception.")
+    elif not (catalogue.requirements_met is True and catalogue.rates_certified_reasonable is True
+              and (not comparison_required or (count is not None and count >= 3
+                                               and catalogue.lowest_qualifying_selected is True))):
+        check.missing.append("Verify the qualifying catalogue offers, rate reasonableness and recorded selection.")
 
 
 def build_verdict(
@@ -150,13 +233,15 @@ def build_verdict(
             recommendations.append(opinion.recommendation)
 
     all_specialists_reported = set(opinions) == set(AGENT_LABELS) - {"decision_synthesis"}
-    if failures or not all_specialists_reported:
+    if evidence.violations:
+        status = "NON_COMPLIANT"
+        summary = "The submitted facts conflict with one or more mandatory checks. Review the findings and resolve the violations."
+        if failures or not all_specialists_reported:
+            recommendations.append("Repeat the incomplete specialist analysis after addressing the mandatory findings.")
+    elif failures or not all_specialists_reported:
         status = "INCOMPLETE"
         summary = "One or more required AI evaluations could not be completed. Review the available checks before retrying."
         recommendations.append("Restore the local model and repeat the assessment.")
-    elif evidence.violations:
-        status = "NON_COMPLIANT"
-        summary = "The submitted facts conflict with one or more mandatory checks. Review the findings and resolve the violations."
     elif missing or risks:
         status = "REVIEW_REQUIRED"
         summary = "The available evidence requires manual review before a compliance conclusion."

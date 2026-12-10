@@ -26,12 +26,12 @@ class AssessmentTest(unittest.TestCase):
         self.assertEqual(verdict.verdict, "NON_COMPLIANT")
         self.assertEqual({finding.reference_id for finding in verdict.critical_issues}, {"gfr_149", "gfr_162"})
 
-    def test_failed_agent_cannot_clear_case_and_keeps_violations(self):
+    def test_failed_agent_does_not_erase_confirmed_violation(self):
         opinions = clear_opinions()
         del opinions["equity"]
         case = ProcurementCase.model_validate(SAMPLES["violation"])
         verdict = build_verdict(check_evidence(case), opinions, {"equity": "Model timed out"})
-        self.assertEqual(verdict.verdict, "INCOMPLETE")
+        self.assertEqual(verdict.verdict, "NON_COMPLIANT")
         self.assertIsNone(verdict.constitutional_score)
         self.assertTrue(verdict.critical_issues)
 
@@ -83,19 +83,22 @@ class AssessmentTest(unittest.TestCase):
         case.publication_date = date(2024, 7, 9)
         self.assertFalse(check_evidence(case).violations)
 
-    def test_agent_output_uses_one_structured_list_of_concerns(self):
+    def test_agent_output_requires_a_verdict_relevant_finding(self):
         output = {"score": 85, "evidence": "The case records an open tender.", "recommendation": "Check the original case file."}
-        clear = AgentEvaluation.model_validate({**output, "concerns": []})
+        clear = AgentEvaluation.model_validate({**output, "finding": "clear"})
         self.assertEqual(AgentOpinion.from_evaluation("transparency", clear).stance, "clear")
 
-        review = AgentEvaluation.model_validate({**output, "concerns": [
-            {"kind": "missing_information", "detail": "The approval is missing."}
-        ]})
+        review = AgentEvaluation.model_validate({
+            **output, "finding": "missing_information", "evidence": "The approval is missing.",
+        })
         opinion = AgentOpinion.from_evaluation("accountability", review)
         self.assertEqual(opinion.stance, "review")
         self.assertEqual(opinion.missing_information, "The approval is missing.")
         with self.assertRaises(ValidationError):
-            AgentEvaluation.model_validate({**output, "concerns": [], "risk": "None"})
+            AgentEvaluation.model_validate(output)
+        opinions = {**clear_opinions(), "accountability": opinion}
+        case = ProcurementCase.model_validate(SAMPLES["compliant"])
+        self.assertEqual(build_verdict(check_evidence(case), opinions, {}).verdict, "REVIEW_REQUIRED")
 
     def test_invalid_fields_fail_validation(self):
         for values in ({"estimated_value": float("inf")}, {"bid_opening_date": "2023-01-01"}):
