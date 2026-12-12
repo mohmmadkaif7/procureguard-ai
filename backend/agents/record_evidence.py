@@ -103,6 +103,24 @@ class RecordText:
             for clause in self.clauses
         )
 
+    def reports_conflicting_gem_award(self):
+        cancelled = any(
+            matches(r"\b(?:auction|tender|bidding)\b", clause)
+            and matches(r"\b(?:cancelled|canceled|withdrawn|closed without (?:an )?award)\b", clause)
+            and not matches(QUALIFIED, clause)
+            and not matches(r"\b(?:not|never) (?:cancelled|canceled|withdrawn|closed)\b", clause)
+            for clause in self.clauses
+        )
+        off_platform_order = any(
+            matches(r"\b(?:purchase order|award letter|order confirmation)\b", clause)
+            and matches(r"\b(?:signed|issued|executed)\b", clause)
+            and matches(r"\b(?:outside GeM|off[- ](?:GeM|platform)|(?:direct email|offline) quotation)\b", clause)
+            and not matches(QUALIFIED, clause)
+            and not matches(r"\b(?:not|never) (?:signed|issued|executed)\b|\b(?:draft|superseded|voided)\b", clause)
+            for clause in self.clauses
+        )
+        return cancelled and off_platform_order
+
     def emergency_supported(self):
         if self.uncertain(APPROVAL) or self.uncertain(r"\b(?:source|supplier|dispatch|delivery)\b"):
             return False

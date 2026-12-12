@@ -1,0 +1,7 @@
+Command from frontend: npm.cmd run build
+Next.js 15.5.29 production build passed.
+Process exit code 0
+
+Command from frontend: npm.cmd run typecheck
+TypeScript check passed.
+Process exit code 0

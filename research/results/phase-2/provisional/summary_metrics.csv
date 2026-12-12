@@ -1,0 +1,2 @@
+approach,approach_name,attempted,completed,failed,accuracy,macro_precision,macro_recall,macro_f1,weighted_f1,completion_rate,failure_rate,false_approvals,noncompliant_reference_count,false_approval_rate,mean_seconds,median_seconds,total_seconds,mean_completed_seconds,total_llm_calls,mean_llm_calls,total_prompt_characters,reported_prompt_tokens,reported_output_tokens,reference_review_status
+C,ProcureGuard AI,6,6,0,1.0,1.0,1.0,1.0,1.0,1.0,0.0,0,2,0.0,149.00968290000068,147.45456784999988,894.058097400004,149.00968290000068,36,6.0,94408,19687,2560,PROVISIONAL

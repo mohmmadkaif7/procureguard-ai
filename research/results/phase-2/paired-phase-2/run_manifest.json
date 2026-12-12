@@ -1,0 +1,121 @@
+{
+  "started_at_utc": "2026-12-10T13:46:28.687812+00:00",
+  "signature": {
+    "phase": "optimization",
+    "case_count": 12,
+    "case_sha256": "2ffab03467172e673ba67f6434001e27f4336d64ea1c23053bfb57bd7187ba38",
+    "label_sha256": "2056819d299952d77d9a87f3983e9e04bb4e2557d45d2d6db80d6b4e402cf89e",
+    "backend_sha256": {
+      "main.py": "0052118b19773fa770e6ec98eb87e6ce849068698904f971921707bf6d7b82b6",
+      "config.py": "eb6c0bb08efc90b71c1ddc12f88374257e74b7df926708e4317dd7e60b65f235",
+      "agents/assessment.py": "34ef83db28fd99df7bf36a35928db0fc48e0006bb7050f5fc889a98fd5df204e",
+      "agents/prompts.py": "225e4a2e31fff4a47d025f3ab3e06d0d8efcd8f3696c9305c0f1a867d140295a",
+      "models/schemas.py": "3435b253aae3d383ee316ff92c96d74e1cc37e14ed6a2b64dbe4e4b302afb87f",
+      "rag/knowledge_base.py": "36be030bb9d519788ff4674a0f634bb0f05e8bd4ac6019ef51ea2d03b2d1035f",
+      "utils/llm_client.py": "58390b5a7464b8c227690fdf118ffdc8acbae1687e8393f0e55b78622249180d",
+      "samples.py": "3085266f6cb8c0567b754d36e59e42969c6f163dc8a9ce3185ea6925cf966e69",
+      "agents/record_evidence.py": "68ced8dccf57f4d454131730ca5ccb7ad31cfc0b865da9b2c2f163d84752c877"
+    },
+    "scripts_sha256": {
+      "run_evaluation.py": "c663a55cdee683ed5b5bb4ba79816ab9f541847489665433d642d83a391c3c98",
+      "approaches.py": "25018477a24475adf0c2929a135c8c09bd1c81e2c0070570b6134f3240c0c5d9",
+      "common.py": "a05d431a724c7edc9311ee9e3a1b8165689862d7e7244539ab91caf982fc3649",
+      "environment.py": "31a7603f695aa23fb22a9905dbd3967290aceb2ae17bb72c8cac05b9087dee78"
+    },
+    "ollama_version": "0.40.21",
+    "model_digest": "a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72",
+    "ollama_timeout_seconds": 150,
+    "ollama_policy": {
+      "OLLAMA_TIMEOUT_SECONDS": 150,
+      "OLLAMA_CONNECT_TIMEOUT_SECONDS": 5,
+      "OLLAMA_QUEUE_TIMEOUT_SECONDS": null,
+      "OLLAMA_CONNECT_RETRIES": 1,
+      "OLLAMA_STRUCTURED_RETRIES": 1,
+      "OLLAMA_KEEP_ALIVE": "5m"
+    },
+    "python": "3.11.9",
+    "packages": {
+      "fastapi": "0.109.0",
+      "starlette": "0.35.1",
+      "httpx": "0.26.0",
+      "pydantic": "2.5.3",
+      "pydantic-settings": "2.1.0"
+    },
+    "freeze_sha256": "3f4d26c1fc640b61e23ec46d88f98d0ee93345ffb48c06e60f44df00d6693223",
+    "reference_review_status": "PROVISIONAL"
+  },
+  "environment": {
+    "processor": "Intel(R) Core(TM) i7-8665U CPU @ 1.90GHz",
+    "installed_ram_bytes": 17179869184,
+    "os": "Windows 11",
+    "os_build": 26200,
+    "os_details": {
+      "DisplayVersion": "25H2",
+      "EditionID": "Professional",
+      "UBR": 8875
+    },
+    "logical_processors": 8,
+    "python": "3.11.9",
+    "packages": {
+      "fastapi": "0.109.0",
+      "starlette": "0.35.1",
+      "httpx": "0.26.0",
+      "pydantic": "2.5.3",
+      "pydantic-settings": "2.1.0",
+      "filelock": "4.3.2",
+      "numpy": "2.4.6",
+      "pandas": "2.3.3",
+      "scipy": "1.17.1",
+      "scikit-learn": "1.9.1",
+      "matplotlib": "3.10.8"
+    },
+    "ollama_version": "0.40.21",
+    "model": {
+      "name": "llama3.2:3b",
+      "model": "llama3.2:3b",
+      "modified_at": "2026-12-10T10:13:26.5208217+05:30",
+      "size": 2019393189,
+      "digest": "a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72",
+      "details": {
+        "parent_model": "",
+        "format": "gguf",
+        "family": "llama",
+        "families": [
+          "llama"
+        ],
+        "parameter_size": "3.2B",
+        "quantization_level": "Q4_K_M",
+        "context_length": 131072,
+        "embedding_length": 3072,
+        "runner": "ggml"
+      },
+      "capabilities": [
+        "completion",
+        "tools"
+      ]
+    },
+    "loaded_models_at_start": [],
+    "ollama_timeout_seconds": 150,
+    "ollama_policy": {
+      "OLLAMA_TIMEOUT_SECONDS": 150,
+      "OLLAMA_CONNECT_TIMEOUT_SECONDS": 5,
+      "OLLAMA_QUEUE_TIMEOUT_SECONDS": null,
+      "OLLAMA_CONNECT_RETRIES": 1,
+      "OLLAMA_STRUCTURED_RETRIES": 1,
+      "OLLAMA_KEEP_ALIVE": "5m"
+    },
+    "backend_commit": "4d6f8998e009d3eb473373275ff4035fba81f3b4",
+    "backend_sha256": {
+      "main.py": "0052118b19773fa770e6ec98eb87e6ce849068698904f971921707bf6d7b82b6",
+      "config.py": "eb6c0bb08efc90b71c1ddc12f88374257e74b7df926708e4317dd7e60b65f235",
+      "agents/assessment.py": "34ef83db28fd99df7bf36a35928db0fc48e0006bb7050f5fc889a98fd5df204e",
+      "agents/prompts.py": "225e4a2e31fff4a47d025f3ab3e06d0d8efcd8f3696c9305c0f1a867d140295a",
+      "models/schemas.py": "3435b253aae3d383ee316ff92c96d74e1cc37e14ed6a2b64dbe4e4b302afb87f",
+      "rag/knowledge_base.py": "36be030bb9d519788ff4674a0f634bb0f05e8bd4ac6019ef51ea2d03b2d1035f",
+      "utils/llm_client.py": "58390b5a7464b8c227690fdf118ffdc8acbae1687e8393f0e55b78622249180d",
+      "samples.py": "3085266f6cb8c0567b754d36e59e42969c6f163dc8a9ce3185ea6925cf966e69",
+      "agents/record_evidence.py": "68ced8dccf57f4d454131730ca5ccb7ad31cfc0b865da9b2c2f163d84752c877"
+    }
+  },
+  "resumes": []
+}

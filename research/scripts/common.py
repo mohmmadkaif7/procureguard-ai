@@ -15,7 +15,7 @@ FAILURE = "FAILURE"
 APPROACHES = {"A": "Rule-based", "B": "Single-agent LLM", "C": "ProcureGuard AI"}
 PHASE_CASE_FILES = {
     "pilot": "pilot_cases.json", "benchmark": "benchmark_cases.json", "reduced": "reduced/cases.json",
-    "optimization": "optimization/cases.json",
+    "optimization": "optimization/cases.json", "phase2-provisional": "phase-2/cases.json",
 }
 sys.path.insert(0, str(ROOT / "backend"))
 
@@ -31,7 +31,7 @@ def results_path(phase):
 
 
 def phase_approaches(phase):
-    return ("C",) if phase == "optimization" else tuple(APPROACHES)
+    return ("C",) if phase in {"optimization", "phase2-provisional"} else tuple(APPROACHES)
 
 
 def read_cases(path):

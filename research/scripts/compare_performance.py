@@ -58,6 +58,39 @@ def group_latency(rows):
     return {"cases": len(rows), "mean_seconds": mean(seconds), "median_seconds": median(seconds)}
 
 
+def summarize_role(role, grouped_calls, rows):
+    calls = [call for group in grouped_calls for call in group]
+    totals = metric_totals(calls, CALL_FIELDS)
+    host = []
+    agent_seconds = []
+    for row in rows:
+        if role in row.get("agent_seconds", {}):
+            agent_seconds.append(row["agent_seconds"][role])
+        host.extend(event["host_profile"] for event in row.get("progress_events", [])
+                    if event.get("agent") == role and "host_profile" in event)
+    cpu = [measurement["mean_system_cpu_percent"] for measurement in host
+           if measurement["mean_system_cpu_percent"] is not None]
+    phases = {name: totals[field] for name, field in (
+        ("prompt_processing", "prompt_eval_duration"), ("token_generation", "eval_duration"),
+    ) if totals[field] is not None}
+    return {
+        "cases": len(grouped_calls),
+        "calls": len(calls),
+        "extra_attempts": sum(len(group) - 1 for group in grouped_calls),
+        "cases_with_extra_attempts": sum(len(group) > 1 for group in grouped_calls),
+        "mean_http_seconds_per_case": totals["elapsed_seconds"] / len(grouped_calls) if grouped_calls else None,
+        "mean_total_agent_seconds_per_case": mean(agent_seconds) if agent_seconds else None,
+        "generated_tokens_per_second": totals["eval_count"] * NANOSECONDS / totals["eval_duration"]
+        if totals["eval_count"] is not None and totals["eval_duration"] else None,
+        "larger_inference_stage": max(phases, key=phases.get) if phases else None,
+        "mean_system_cpu_percent": mean(cpu) if cpu else None,
+        "peak_sampled_system_used_physical_bytes": max(
+            (measurement["peak_sampled_used_physical_bytes"] for measurement in host), default=None,
+        ),
+        "totals": totals,
+    }
+
+
 def summarize_run(manifest, rows, calls):
     by_role = defaultdict(list)
     all_calls = []
@@ -97,17 +130,7 @@ def summarize_run(manifest, rows, calls):
         "availability_requests": metric_totals(
             [probe for row in rows for probe in row.get("availability_requests", [])], NETWORK_FIELDS,
         ),
-        "roles": {
-            role: {
-                "cases": len(by_role[role]),
-                "calls": sum(map(len, by_role[role])),
-                "mean_http_seconds_per_case": mean(
-                    sum(call["elapsed_seconds"] for call in agent_calls) for agent_calls in by_role[role]
-                ) if by_role[role] else None,
-                "totals": metric_totals([call for agent_calls in by_role[role] for call in agent_calls], CALL_FIELDS),
-            }
-            for role in AGENTS
-        },
+        "roles": {role: summarize_role(role, by_role[role], rows) for role in AGENTS},
     }
 
 

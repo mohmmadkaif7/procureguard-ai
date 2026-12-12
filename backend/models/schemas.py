@@ -5,7 +5,9 @@ from typing import Annotated, Literal, Self
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
 ShortText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=220)]
-FindingText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=400)]
+FINDING_TEXT_LIMIT = 400
+FindingText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=FINDING_TEXT_LIMIT)]
+GeneratedText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 Notes = Annotated[str, StringConstraints(strip_whitespace=True, max_length=1800)]
 
 
@@ -104,6 +106,29 @@ class AgentEvaluation(BaseModel):
     score: int = Field(ge=0, le=100)
 
 
+class CompleteAgentEvaluation(AgentEvaluation):
+    evidence: GeneratedText
+    recommendation: GeneratedText
+
+
+class RouteConcern(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    kind: Literal["risk", "missing_information"]
+    rule_id: ShortText
+    issue: GeneratedText
+
+
+class LegalityEvaluation(BaseModel):
+    """Supporting route evidence and an independently stated concern."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    evidence_quote: GeneratedText | None
+    concern: RouteConcern | None
+    score: int = Field(ge=0, le=100)
+
+
 class AgentOpinion(BaseModel):
     agent: str
     stance: Literal["clear", "review"]
@@ -126,14 +151,14 @@ class AgentOpinion(BaseModel):
 class Synthesis(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
 
-    summary: FindingText
+    summary: GeneratedText
     recommendation: FindingText
 
 
 class SynthesisDraft(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
 
-    summary: FindingText
+    summary: GeneratedText
     follow_up_index: int = Field(ge=0)
 
 

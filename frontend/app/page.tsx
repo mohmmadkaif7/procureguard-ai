@@ -21,7 +21,6 @@ const currency = new Intl.NumberFormat('en-IN', { style: 'currency', currency: '
 export default function Home() {
   const [selectedCase, setSelectedCase] = useState<ProcurementCase | null>(null)
   const [analyzing, setAnalyzing] = useState(false)
-  const [elapsedSeconds, setElapsedSeconds] = useState(0)
   const [result, setResult] = useState<AnalysisResult | null>(null)
   const [progressMessage, setProgressMessage] = useState('')
   const [inputMode, setInputMode] = useState(false)
@@ -29,7 +28,6 @@ export default function Home() {
   const [loadingSample, setLoadingSample] = useState<string | null>(null)
   const [agentStatus, setAgentStatus] = useState<Partial<Record<Agent, AgentState>>>({})
   const socket = useRef<WebSocket | null>(null)
-  const startedAt = useRef<number | null>(null)
   const sampleRequest = useRef<AbortController | null>(null)
   const report = useRef<HTMLDivElement>(null)
 
@@ -43,18 +41,6 @@ export default function Home() {
   useEffect(() => {
     if (result) report.current?.focus({ preventScroll: true })
   }, [result])
-
-  useEffect(() => {
-    if (!analyzing) return
-    const interval = window.setInterval(updateElapsed, 250)
-    return () => window.clearInterval(interval)
-  }, [analyzing])
-
-  function updateElapsed() {
-    if (startedAt.current !== null) {
-      setElapsedSeconds(Math.floor((performance.now() - startedAt.current) / 1000))
-    }
-  }
 
   function selectCase(caseData: ProcurementCase) {
     setSelectedCase(caseData)
@@ -97,8 +83,6 @@ export default function Home() {
 
   function startAnalysis() {
     if (!selectedCase || socket.current) return
-    startedAt.current = performance.now()
-    setElapsedSeconds(0)
     setAnalyzing(true)
     setResult(null)
     setError('')
@@ -118,7 +102,6 @@ export default function Home() {
     function finish(message = '') {
       if (socket.current !== connection) return
       socket.current = null
-      updateElapsed()
       setError(message)
       setAnalyzing(false)
       connection.close()
@@ -253,9 +236,6 @@ export default function Home() {
                   <h2 className="text-xl font-semibold">Assessment in progress</h2>
                   <p role="status" className="my-3 flex items-center gap-2 text-sm text-slate-700">
                     <Loader2 className="h-4 w-4 shrink-0 animate-spin text-teal-700" aria-hidden="true" /> {progressMessage}
-                  </p>
-                  <p className="mb-4 text-sm tabular-nums text-slate-600">
-                    Elapsed time {Math.floor(elapsedSeconds / 60)}:{String(elapsedSeconds % 60).padStart(2, '0')}
                   </p>
                   <LiveDebate agentStatus={agentStatus} />
                 </section>

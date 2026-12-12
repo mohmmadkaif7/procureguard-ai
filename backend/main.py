@@ -11,7 +11,7 @@ from fastapi.responses import JSONResponse
 from pydantic import ValidationError
 from starlette.requests import HTTPConnection
 
-from agents.assessment import AGENT_LABELS, build_verdict, check_evidence
+from agents.assessment import AGENT_LABELS, EvidenceCheck, build_verdict, check_evidence
 from agents.prompts import (
     ACCOUNTABILITY_AGENT_PROMPT, BENCH_CHAT_PROMPT, CHIEF_JUSTICE_PROMPT, EQUITY_AGENT_PROMPT,
     LEGALITY_AGENT_PROMPT, MASTER_SYSTEM_PROMPT, SOCIAL_JUSTICE_AGENT_PROMPT,
@@ -19,8 +19,9 @@ from agents.prompts import (
 )
 from config import APP_NAME, PROJECT_TITLE, settings
 from models.schemas import (
-    AgentEvaluation, AgentOpinion, AnalysisResult, ChatRequest, ChatResponse, ParseTenderRequest,
-    ProcurementCase, Synthesis, SynthesisDraft, TenderExtraction,
+    FINDING_TEXT_LIMIT, AgentEvaluation, AgentOpinion, AnalysisResult, ChatRequest, ChatResponse,
+    CompleteAgentEvaluation, LegalityEvaluation,
+    ParseTenderRequest, ProcurementCase, RegulatoryReference, Synthesis, SynthesisDraft, TenderExtraction,
 )
 from rag.knowledge_base import get_relevant_rules
 from samples import SAMPLES
@@ -81,6 +82,87 @@ async def no_progress(event: dict) -> None:
     pass
 
 
+async def assess_legality(
+    case: ProcurementCase, case_context: str, references: list[RegulatoryReference], evidence: EvidenceCheck,
+) -> AgentOpinion:
+    sources = {ref.id: ref.summary for ref in references}
+    violations = [item for item in evidence.violations if item.reference_id in sources]
+    screening = {
+        "mandatory_route_findings": [item.model_dump(include={"reference_id", "message"}) for item in violations],
+        "record_gaps": evidence.missing,
+    }
+    prompt = (
+        f"Declared case: {case_context}\n"
+        f"Rules: {json.dumps(sources, ensure_ascii=False, separators=(',', ':'))}\n"
+        f"Automated screening: {json.dumps(screening, ensure_ascii=False, separators=(',', ':'))}"
+    )
+    draft = await generate_structured(LegalityEvaluation, prompt, LEGALITY_AGENT_PROMPT)
+    concern = draft.concern
+    risks = [f"{item.reference_id}: {item.message}" for item in violations]
+    gaps = list(evidence.route_gaps)
+    if concern is not None:
+        if concern.rule_id not in sources:
+            gaps.append(f"Verify the rule basis for the reported route concern ({concern.rule_id}). {concern.issue}")
+        elif concern.kind == "risk":
+            risks.append(f"{concern.rule_id}: {concern.issue}")
+        elif concern.issue not in gaps:
+            gaps.append(f"{concern.rule_id}: {concern.issue}")
+    risk = " ".join(dict.fromkeys(risks))
+    missing = " ".join(dict.fromkeys(gaps))
+    method = case.procurement_method.value.replace("_", " ")
+    gem_use = {True: "used", False: "not used", None: "unverified"}[case.gem_used]
+    availability = {True: "available", False: "unavailable", None: "unverified"}[case.gem_available]
+    support = f"The record declares {method} at ₹{case.estimated_value:,.2f}. GeM was {gem_use}, with availability {availability}."
+    if case.gem_used and case.gem_purchase_mode == "bid_or_auction":
+        support += " The declared GeM mode is online bidding or reverse auction."
+    excerpt = draft.evidence_quote
+    if excerpt and any(excerpt in text for text in (case.case_notes, case.selection_reason)):
+        support += f" Declared record: “{excerpt}”"
+    recommendation = "Verify the declared route and approvals against the original procurement record."
+    score = draft.score
+    if violations:
+        recommendation = violations[0].action
+        score = min(score, 39)
+    elif evidence.route_gaps:
+        recommendation = evidence.route_gaps[0]
+        score = min(score, 79)
+    elif concern is not None:
+        recommendation = "Verify the reported route concern against the original records and the applicable rule."
+    return AgentOpinion(
+        agent="legality", stance="review" if risk or missing else "clear", score=score,
+        evidence=support, risk=risk, missing_information=missing, recommendation=recommendation,
+    )
+
+
+async def assess_specialist(name: str, prompt: str, role: str) -> AgentOpinion:
+    instructions = MASTER_SYSTEM_PROMPT + "\n\n" + role
+    draft = await generate_structured(AgentEvaluation, prompt, instructions)
+    # Ollama can stop at the schema character limit with done_reason="stop".
+    if max(len(draft.evidence), len(draft.recommendation)) >= FINDING_TEXT_LIMIT - 1:
+        logger.warning("Specialist %s reached the finding field limit; requesting complete evidence", name)
+        draft = await generate_structured(CompleteAgentEvaluation, prompt, instructions)
+    return AgentOpinion.from_evaluation(name, draft)
+
+
+def synthesis_findings(
+    opinions: dict[str, AgentOpinion], screening: EvidenceCheck | None = None,
+) -> dict:
+    findings = {}
+    for name, opinion in opinions.items():
+        risk, gap = opinion.risk, opinion.missing_information
+        if name == "legality" and screening is not None:
+            risk, gap = screening.additional_route_concerns(opinion)
+        concern = risk or gap
+        finding = "risk" if opinion.risk else "missing_information" if opinion.missing_information else "clear"
+        detail = {"finding": finding, "evidence": opinion.evidence}
+        if concern and concern != opinion.evidence:
+            detail["concern"] = concern
+        if risk and gap:
+            detail["record_gap"] = gap
+        findings[name] = detail
+    return findings
+
+
 @ollama_session()
 async def assess(case: ProcurementCase, progress: Progress = no_progress) -> AnalysisResult:
     references = get_relevant_rules(case)
@@ -97,18 +179,18 @@ async def assess(case: ProcurementCase, progress: Progress = no_progress) -> Ana
             verdict=build_verdict(evidence, {}, failures), regulatory_references=references,
         )
     case_context = case.model_dump_json(exclude_none=True, exclude_defaults=True)
-    rules_result = [finding.message for finding in evidence.violations] + evidence.missing
     opinions = {}
     failures = {}
     for name, (role, source_ids) in AGENTS.items():
         await progress({"status": "progress", "agent": name, "state": "analyzing"})
         try:
-            sources = "\n".join(ref.summary for ref in references if ref.id in source_ids)
-            prompt = f"Declared case: {case_context}\n\nSources in your remit:\n{sources}"
+            sources = [ref for ref in references if ref.id in source_ids]
             if name == "legality":
-                prompt += f"\nAutomated issues (empty means none): {json.dumps(rules_result, ensure_ascii=False)}"
-            evaluation = await generate_structured(AgentEvaluation, prompt, MASTER_SYSTEM_PROMPT + "\n\n" + role)
-            opinions[name] = AgentOpinion.from_evaluation(name, evaluation)
+                opinions[name] = await assess_legality(case, case_context, sources, evidence)
+            else:
+                summaries = "\n".join(ref.summary for ref in sources)
+                prompt = f"Declared case: {case_context}\n\nSources in your remit:\n{summaries}"
+                opinions[name] = await assess_specialist(name, prompt, role)
         except OllamaError as exc:
             logger.warning("Agent %s failed (%s)", name, exc.code)
             failures[name] = str(exc)
@@ -136,15 +218,7 @@ async def assess(case: ProcurementCase, progress: Progress = no_progress) -> Ana
             "mandatory_findings": [finding.model_dump(exclude={"action"}) for finding in evidence.violations],
             "record_gaps": record_gaps,
             "unavailable_specialists": list(failures),
-            "specialist_findings": {
-                agent: {
-                    "finding": (
-                        "risk" if opinion.risk else "missing_information" if opinion.missing_information else "clear"
-                    ),
-                    "evidence": opinion.evidence,
-                }
-                for agent, opinion in opinions.items()
-            },
+            "specialist_findings": synthesis_findings(opinions, evidence),
             "follow_ups": follow_ups,
         }
         try:

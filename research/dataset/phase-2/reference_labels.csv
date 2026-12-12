@@ -1,0 +1,7 @@
+case_id,expected_classification,review_status,required_reference_ids,decisive_evidence,justification
+PG-P201,COMPLIANT,PROVISIONAL,,"Open GeM bid; verified preference comparison; signed approval","The competition and route are declared; the verified MSE was outside the stated price margin."
+PG-P202,COMPLIANT,PROVISIONAL,,"Single necessary source; recorded emergency reasons; prior competent approval","The record supports the emergency route on the declared facts."
+PG-P203,REVIEW_REQUIRED,PROVISIONAL,,"Conflicting compatibility records; incomplete proprietary article certificate; unsigned technical opinion","A signed expenditure cover cannot resolve the need for the particular source."
+PG-P204,NON_COMPLIANT,PROVISIONAL,gfr_173,"Published mandatory accreditation; selected bidder failed; post-opening selective waiver","An expressly established selective departure from the binding requirement lacks an authorised exception."
+PG-P205,NON_COMPLIANT,PROVISIONAL,gfr_175,"Confirmed undisclosed financial stake; evaluator participated and voted","The established conflict remains material despite a competitive venue and signed sanction."
+PG-P206,REVIEW_REQUIRED,PROVISIONAL,,"State mixed contract; contradictory GeM record; missing signed approval","Applicability and observed records need reconciliation before any conclusion."

@@ -1,0 +1,15 @@
+{
+  "frozen_at_utc": "2026-12-10T11:16:42.965323+00:00",
+  "case_sha256": "1f77c4f08f278231ba6ffa57f2a49d469ae587de9dc234de016e2b1a2a663a51",
+  "label_sha256": "1f681d8b93d359f109561298cbece765d24000bdd60d20a234df48a2879f3539",
+  "invalid_case_sha256": "0d2a577bb7bf1801588258b30f819cd9ce27600f85d3f1d271db04b4c696232f",
+  "case_ids": [
+    "PG-P201",
+    "PG-P202",
+    "PG-P203",
+    "PG-P204",
+    "PG-P205",
+    "PG-P206"
+  ],
+  "reference_review_status": "PROVISIONAL"
+}

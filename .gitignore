@@ -2,6 +2,9 @@
 node_modules/
 venv/
 .venv/
+.nox/
+.tox/
+.pnpm-store/
 
 # Build output and caches
 .next/
@@ -11,11 +14,17 @@ out/
 build/
 dist/
 coverage/
+.coverage
+.coverage.*
 .turbo/
+.swc/
 .cache/
 __pycache__/
 *.py[cod]
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
 *.tsbuildinfo
 chroma_db/
 
@@ -35,11 +44,19 @@ pytorch_model*.bin
 .env
 .env.*
 !.env.example
+.envrc
+/.aws/
+.netrc
+.npmrc.local
 *.pem
 *.key
+*.p12
+*.pfx
 
 # Editor, logs and temporary files
 .DS_Store
+Thumbs.db
+Desktop.ini
 .idea/
 .vscode/
 logs/
@@ -49,3 +66,12 @@ logs/
 tmp/
 *.tmp
 *.temp
+*.swp
+*.swo
+
+# Local research exports and interrupted-run call trace
+/research.zip
+/research-final.zip
+/research-optimized.zip
+/research/results/phase-2.zip
+/research/results/phase-2/interrupted-phase-2/ollama_calls.jsonl

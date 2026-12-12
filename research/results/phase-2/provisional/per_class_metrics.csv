@@ -1,0 +1,4 @@
+approach,class,precision,recall,f1,support
+C,COMPLIANT,1.0,1.0,1.0,2
+C,NON_COMPLIANT,1.0,1.0,1.0,2
+C,REVIEW_REQUIRED,1.0,1.0,1.0,2

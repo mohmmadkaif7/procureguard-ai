@@ -14,8 +14,9 @@ Procurement decisions rely on records spread across tender notices, bid evaluati
 
 - Three fictional samples covering a competitive GeM tender, restricted competition and emergency sourcing.
 - Manual entry, validated JSON import and AI extraction from pasted tender text.
-- Live progress for five specialists and the Decision Synthesis agent.
-- A screening result with agent evidence, mandatory violations, source references, selected risks, missing information and next actions.
+- Real-time WebSocket progress for all six agents, with each agent's status visible in the dashboard. The benchmark records elapsed wall time per case and per agent.
+- A screening report with supporting evidence, confirmed mandatory findings, advisory risks, missing information, source links and follow-up actions.
+- A Legality review that separates advisory concerns from declared route facts and accepts a generated excerpt only when it matches the submitted record.
 - Follow-up questions about the report and a print layout that can be saved as a PDF from the browser.
 
 ## Architecture
@@ -23,10 +24,11 @@ Procurement decisions rely on records spread across tender notices, bid evaluati
 ```mermaid
 flowchart LR
   Browser["Next.js dashboard"] <-->|"REST and WebSocket"| API["FastAPI and Pydantic"]
-  API --> Rules["Curated sources and evidence checks"]
-  API --> Specialists["Five specialist evaluations"]
+  API --> Rules["Curated sources and deterministic evidence checks"]
+  API --> Specialists["Five sequential specialist evaluations"]
   Specialists --> Decision["Screening decision"]
   Rules --> Decision
+  Rules --> Specialists
   Decision --> Synthesis["Decision Synthesis"]
   Specialists <-->|"One model call at a time"| Ollama["Local Ollama llama3.2:3b"]
   Synthesis <-->|"Structured summary"| Ollama
@@ -37,13 +39,13 @@ flowchart LR
 | Agent | Focus |
 | --- | --- |
 | Transparency | Publication, disclosed criteria and the selection record |
-| Equity | Fair evaluation and applicable MSE preference |
-| Legality | Procurement route, scope and claimed exceptions |
-| Accountability | Approval, responsibility and supporting records |
+| Equity | Fair evaluation, supplier eligibility and applicable MSE preference |
+| Legality | Procurement route, GeM use, scope and claimed exceptions, supported by declared facts and record excerpts |
+| Accountability | Approvals, evaluator conflicts and supporting records |
 | Social Justice | Evidenced labour, accessibility and environmental considerations |
-| Decision Synthesis | Summary and recommended follow-up based on the computed status |
+| Decision Synthesis | Summary of the computed status and selection of a follow-up from screening-backed options |
 
-The backend computes status from structured evidence and agent findings. A mandatory violation takes precedence over the advisory score. Any failed required evaluation yields an incomplete assessment and preserves violations already found. Cases with evidence gaps, unverified exceptions or material risks require review.
+FastAPI validates the submitted case and retrieves curated rule summaries. The five specialists run sequentially, then the backend computes the screening status from deterministic checks and agent findings. Confirmed mandatory violations take precedence over advisory scores and remain decisive if an agent fails. Otherwise, a failed required evaluation yields `INCOMPLETE`, and a material risk, missing evidence or uncertain applicability yields `REVIEW_REQUIRED`. Decision Synthesis uses the computed status and selects a follow-up from screening-backed options. The backend reuses an HTTP client for local Ollama calls and uses bounded recovery for incomplete structured output.
 
 | Status | Meaning |
 | --- | --- |
@@ -56,7 +58,7 @@ The backend computes status from structured evidence and agent findings. A manda
 
 ## Windows setup
 
-Install Python 3.11, Node.js with npm, and Ollama for Windows. The tested versions are Python 3.11.9, Node.js 24.19.0 and npm 11.17.0. Open PowerShell at the root of your repository checkout. [Ollama for Windows](https://docs.ollama.com/windows)
+Install Python 3.11, Node.js with npm, and Ollama for Windows. The tested versions are Python 3.11.9, Node.js 24.19.0, npm 11.17.0 and Ollama 0.40.21. Open PowerShell at the root of your repository checkout. [Ollama for Windows](https://docs.ollama.com/windows)
 
 ```powershell
 Set-Location backend
@@ -99,7 +101,7 @@ To serve the production build, run `npm.cmd run build` followed by `npm.cmd run 
 
 ### Configuration
 
-Defaults work for the commands above. If needed, copy the respective `.env.example` to `backend/.env` or `frontend/.env.local`. Backend settings include `OLLAMA_URL`, `MODEL_NAME`, the per-call inference timeout `OLLAMA_TIMEOUT_SECONDS`, and a comma-separated list of permitted `FRONTEND_ORIGINS`. Set `NEXT_PUBLIC_API_URL` before starting or building Next.js if the FastAPI URL changes.
+Defaults work for the commands above. If needed, copy the respective `.env.example` to `backend/.env` or `frontend/.env.local`. Backend settings include `OLLAMA_URL`, `MODEL_NAME`, `OLLAMA_TIMEOUT_SECONDS`, and a comma-separated list of permitted `FRONTEND_ORIGINS`. The default keep-alive is five minutes via `OLLAMA_KEEP_ALIVE`. Set `OLLAMA_PRELOAD=true` to request model loading at backend startup. Set `NEXT_PUBLIC_API_URL` before starting or building Next.js if the FastAPI URL changes. [Backend configuration example](backend/.env.example)
 
 Next.js generates `next-env.d.ts` and writes development and production artifacts to `.next-dev` and `.next-build`, respectively.
 
@@ -120,6 +122,34 @@ A case requires `tender_id`, `title`, `department`, a positive `estimated_value`
 
 WebSocket messages use `status` values of `info`, `progress`, `complete` or `error`. Progress includes the agent ID and state. A complete event includes `result`, whose verdict can be incomplete. An error includes a machine-readable `code` and a human-readable `message`.
 
+## Phase 2 performance and research
+
+### Main evaluation of 12 frozen cases
+
+Phase 2 reduced mean elapsed time by **13.6%** in the same-day comparison, from **152.94 seconds** to **132.11 seconds**. The measured mean stayed above the 90-second primary target and the 60-second stretch target.
+
+| Metric | Same-day Phase 1 | Phase 2 |
+| --- | ---: | ---: |
+| Mean latency | 152.94 s | **132.11 s** |
+| Median latency | 149.91 s | 129.30 s |
+| Cold-model case latency | 195.83 s | 174.46 s |
+| Warm-model mean latency | 149.04 s | 128.26 s |
+| Legality mean latency | 30.19 s | 24.15 s |
+| Accuracy | 91.67% | **91.67% (11/12)** |
+| Macro F1-score | 91.53% | **91.53%** |
+| False approvals | 0/4 | **0/4** |
+| Complete six-agent assessments | 12/12 | **12/12** |
+
+The paired runs used the same 12 frozen cases, reference labels and case order on a Windows 11 laptop with an Intel Core i7-8665U and 16 GiB RAM. Each run started with the local `llama3.2:3b` model unloaded and used temperature 0, a 4,096-token context and sequential execution. Elapsed wall time covers the complete backend assessment, including the model availability check, response validation and trace writes. The results report the cold first case and the warm cases separately. [Phase 2 report and results directory](research/results/phase-2/) · [Benchmark comparison](research/results/phase-2/comparison.json) · [Per-agent timing, token and resource statistics](research/results/phase-2/per_agent_comparison.csv) · [Frozen benchmark inputs](research/dataset/optimization/)
+
+### Additional six-case provisional evaluation
+
+Phase 2 matched **6/6 provisional reference labels**, completed all six agents on every case and recorded **0/2 false approvals**. The model was already loaded at the start, and mean latency was **149.01 seconds**. These six cases form a separate evaluation with labels awaiting independent human review. [Provisional dataset](research/dataset/phase-2/) · [Provisional metrics](research/results/phase-2/provisional/summary_metrics.json)
+
+### Research limitations
+
+Both evaluations use small synthetic datasets with provisional reference labels and measurements from one CPU laptop. Host load, model residency and caching affect latency. The main evaluation retained one false review on PG-H10, and the evidence audit found remaining synthesis and attribution errors. Verdict agreement measures performance against the recorded reference labels, while explanation fidelity requires its own review. [Evidence fidelity audit](research/results/phase-2/evidence_fidelity.md) · [Legality root cause and correction](research/results/phase-2/legality_root_cause.md) · [Research methodology](research/methodology.md)
+
 ## Regulatory scope and limitations
 
 - The automated rules cover standard domestic goods procurement by covered Central Government buyers. Reviewers must check services, works, state rules, autonomous-body exceptions, scientific research thresholds and global procurement separately. Historical transactions before the July 2024 threshold amendment require a date-specific manual review. [GFR 2017 consolidated through 31 January 2026](https://doe.gov.in/files/circulars_document/GFRupdatedupto31012026.pdf) · [10 July 2024 amendment](https://doe.gov.in/files/whats_new_documents/OM_1_3_2024_PPD_dated_10_07_2024.pdf)
@@ -132,11 +162,13 @@ ProcureGuard AI is an AI-assisted procurement decision-support system. Authorize
 
 ## Verification
 
+The recorded Phase 2 verification passed **40/40 backend unit tests** and the **full live test suite** with the local Ollama model. The live suite covered health, input validation, tender extraction, the three sample verdicts, six-agent WebSocket progress and a follow-up question. The Ollama outage check, frontend type check and production build also passed. [Backend unit results](research/results/phase-2/verification/backend-unit.txt) · [Full live results](research/results/phase-2/verification/live.txt) · [Ollama outage results](research/results/phase-2/verification/ollama-unavailable.txt) · [Frontend results](research/results/phase-2/verification/frontend.txt)
+
 Run these commands from the repository root after installing the dependencies. Start the backend and Ollama before running the integration check.
 
 ```powershell
 Set-Location backend
-.\venv\Scripts\python.exe -m unittest -v test_assessment
+.\venv\Scripts\python.exe -m unittest discover -v
 .\venv\Scripts\python.exe test_backend_flow.py
 
 Set-Location ..\frontend

@@ -1,0 +1,3 @@
+PASS: unavailable Ollama over health, WebSocket and REST
+
+Process exit code 0

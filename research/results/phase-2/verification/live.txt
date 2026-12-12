@@ -1,0 +1,48 @@
+PASS: real Ollama health
+PASS: invalid input over WebSocket and REST
+PASS: tender text extraction with real Ollama
+Reviewing compliant (PG-2026-002)
+  transparency: analyzing
+  transparency: completed
+  equity: analyzing
+  equity: completed
+  legality: analyzing
+  legality: completed
+  accountability: analyzing
+  accountability: completed
+  social_justice: analyzing
+  social_justice: completed
+  decision_synthesis: analyzing
+  decision_synthesis: completed
+PASS: COMPLIANT, all six agents and progress messages
+Reviewing violation (PG-2026-001)
+  transparency: analyzing
+  transparency: completed
+  equity: analyzing
+  equity: completed
+  legality: analyzing
+  legality: completed
+  accountability: analyzing
+  accountability: completed
+  social_justice: analyzing
+  social_justice: completed
+  decision_synthesis: analyzing
+  decision_synthesis: completed
+PASS: Decision Synthesis follow-up with real Ollama
+PASS: NON_COMPLIANT, all six agents and progress messages
+Reviewing emergency (PG-2026-003)
+  transparency: analyzing
+  transparency: completed
+  equity: analyzing
+  equity: completed
+  legality: analyzing
+  legality: completed
+  accountability: analyzing
+  accountability: completed
+  social_justice: analyzing
+  social_justice: completed
+  decision_synthesis: analyzing
+  decision_synthesis: completed
+PASS: REVIEW_REQUIRED, all six agents and progress messages
+
+Process exit code 0

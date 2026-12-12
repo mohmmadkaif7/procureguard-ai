@@ -1,0 +1,1293 @@
+{
+  "before": {
+    "metrics": {
+      "attempted": 12,
+      "completed": 12,
+      "failed": 0,
+      "accuracy": 0.9166666666666666,
+      "macro_precision": 0.9333333333333332,
+      "macro_recall": 0.9166666666666666,
+      "macro_f1": 0.9153439153439153,
+      "weighted_f1": 0.9153439153439153,
+      "completion_rate": 1.0,
+      "failure_rate": 0.0,
+      "false_approvals": 0,
+      "noncompliant_reference_count": 4,
+      "false_approval_rate": 0.0,
+      "mean_seconds": 152.94290730000012,
+      "median_seconds": 149.90860855000028,
+      "total_seconds": 1835.3148876000014,
+      "mean_completed_seconds": 152.94290730000012,
+      "total_llm_calls": 72,
+      "mean_llm_calls": 6.0,
+      "total_prompt_characters": 192847,
+      "reported_prompt_tokens": 41330,
+      "reported_output_tokens": 5317,
+      "per_class": {
+        "COMPLIANT": {
+          "precision": 1.0,
+          "recall": 0.75,
+          "f1": 0.8571428571428571,
+          "support": 4
+        },
+        "NON_COMPLIANT": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 4
+        },
+        "REVIEW_REQUIRED": {
+          "precision": 0.8,
+          "recall": 1.0,
+          "f1": 0.8888888888888888,
+          "support": 4
+        }
+      },
+      "confusion_matrix": [
+        [
+          3,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          4,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          4,
+          0
+        ]
+      ]
+    },
+    "inference": {
+      "all_calls": {
+        "elapsed_seconds": 1834.3579898000025,
+        "tcp_connections": 0,
+        "tcp_connect_seconds": 0.0,
+        "prompt_eval_count": 41330,
+        "prompt_eval_cached_count": 14659,
+        "eval_count": 5317,
+        "load_duration": 10694655100,
+        "prompt_eval_duration": 913788437000,
+        "eval_duration": 904879844998,
+        "total_duration": 1834121486800
+      },
+      "cold_model_cases": [
+        "PG-H01"
+      ],
+      "cold_model_latency": {
+        "cases": 1,
+        "mean_seconds": 195.83241599999747,
+        "median_seconds": 195.83241599999747
+      },
+      "warm_model_latency": {
+        "cases": 11,
+        "mean_seconds": 149.0438610545458,
+        "median_seconds": 149.13483270000143
+      },
+      "unknown_residency_cases": [],
+      "models_loaded_at_start": [],
+      "availability_requests": {
+        "elapsed_seconds": 0.30788819999361294,
+        "tcp_connections": 1,
+        "tcp_connect_seconds": 0.001713400000880938
+      },
+      "roles": {
+        "transparency": {
+          "cases": 12,
+          "calls": 12,
+          "extra_attempts": 0,
+          "cases_with_extra_attempts": 0,
+          "mean_http_seconds_per_case": 29.19899065000027,
+          "mean_total_agent_seconds_per_case": 29.20559035833321,
+          "generated_tokens_per_second": 5.889035738927898,
+          "larger_inference_stage": "token_generation",
+          "mean_system_cpu_percent": 57.244284771632394,
+          "peak_sampled_system_used_physical_bytes": 14567555072,
+          "totals": {
+            "elapsed_seconds": 350.3878878000032,
+            "tcp_connections": 0,
+            "tcp_connect_seconds": 0.0,
+            "prompt_eval_count": 7274,
+            "prompt_eval_cached_count": 2310,
+            "eval_count": 1008,
+            "load_duration": 9983577900,
+            "prompt_eval_duration": 168477860000,
+            "eval_duration": 171165543000,
+            "total_duration": 350350649100
+          }
+        },
+        "equity": {
+          "cases": 12,
+          "calls": 12,
+          "extra_attempts": 0,
+          "cases_with_extra_attempts": 0,
+          "mean_http_seconds_per_case": 26.709514891666913,
+          "mean_total_agent_seconds_per_case": 26.717778825000703,
+          "generated_tokens_per_second": 5.876414077070047,
+          "larger_inference_stage": "prompt_processing",
+          "mean_system_cpu_percent": 58.03122835432269,
+          "peak_sampled_system_used_physical_bytes": 14313893888,
+          "totals": {
+            "elapsed_seconds": 320.51417870000296,
+            "tcp_connections": 0,
+            "tcp_connect_seconds": 0.0,
+            "prompt_eval_count": 7718,
+            "prompt_eval_cached_count": 2849,
+            "eval_count": 905,
+            "load_duration": 232173400,
+            "prompt_eval_duration": 165268167000,
+            "eval_duration": 154005485000,
+            "total_duration": 320467030900
+          }
+        },
+        "legality": {
+          "cases": 12,
+          "calls": 12,
+          "extra_attempts": 0,
+          "cases_with_extra_attempts": 0,
+          "mean_http_seconds_per_case": 30.183190133332875,
+          "mean_total_agent_seconds_per_case": 30.192207716667024,
+          "generated_tokens_per_second": 5.722541544252567,
+          "larger_inference_stage": "prompt_processing",
+          "mean_system_cpu_percent": 59.35881059151758,
+          "peak_sampled_system_used_physical_bytes": 14336724992,
+          "totals": {
+            "elapsed_seconds": 362.1982815999945,
+            "tcp_connections": 0,
+            "tcp_connect_seconds": 0.0,
+            "prompt_eval_count": 8323,
+            "prompt_eval_cached_count": 2706,
+            "eval_count": 951,
+            "load_duration": 107427900,
+            "prompt_eval_duration": 195036306000,
+            "eval_duration": 166184901000,
+            "total_duration": 362165298800
+          }
+        },
+        "accountability": {
+          "cases": 12,
+          "calls": 12,
+          "extra_attempts": 0,
+          "cases_with_extra_attempts": 0,
+          "mean_http_seconds_per_case": 21.889299216667194,
+          "mean_total_agent_seconds_per_case": 21.89789293333312,
+          "generated_tokens_per_second": 5.9345171499045435,
+          "larger_inference_stage": "prompt_processing",
+          "mean_system_cpu_percent": 58.04362713382332,
+          "peak_sampled_system_used_physical_bytes": 14342385664,
+          "totals": {
+            "elapsed_seconds": 262.6715906000063,
+            "tcp_connections": 0,
+            "tcp_connect_seconds": 0.0,
+            "prompt_eval_count": 6802,
+            "prompt_eval_cached_count": 2816,
+            "eval_count": 744,
+            "load_duration": 96250800,
+            "prompt_eval_duration": 136369120000,
+            "eval_duration": 125368244999,
+            "total_duration": 262635220400
+          }
+        },
+        "social_justice": {
+          "cases": 12,
+          "calls": 12,
+          "extra_attempts": 0,
+          "cases_with_extra_attempts": 0,
+          "mean_http_seconds_per_case": 25.60946420833352,
+          "mean_total_agent_seconds_per_case": 25.61813925000024,
+          "generated_tokens_per_second": 5.83372599298847,
+          "larger_inference_stage": "token_generation",
+          "mean_system_cpu_percent": 60.65002395695006,
+          "peak_sampled_system_used_physical_bytes": 14654521344,
+          "totals": {
+            "elapsed_seconds": 307.31357050000224,
+            "tcp_connections": 0,
+            "tcp_connect_seconds": 0.0,
+            "prompt_eval_count": 6638,
+            "prompt_eval_cached_count": 2684,
+            "eval_count": 975,
+            "load_duration": 165790300,
+            "prompt_eval_duration": 139206911000,
+            "eval_duration": 167131606999,
+            "total_duration": 307268732300
+          }
+        },
+        "decision_synthesis": {
+          "cases": 12,
+          "calls": 12,
+          "extra_attempts": 0,
+          "cases_with_extra_attempts": 0,
+          "mean_http_seconds_per_case": 19.272706716666107,
+          "mean_total_agent_seconds_per_case": 19.280628024999412,
+          "generated_tokens_per_second": 6.0649095373297,
+          "larger_inference_stage": "token_generation",
+          "mean_system_cpu_percent": 59.802667761864285,
+          "peak_sampled_system_used_physical_bytes": 14796541952,
+          "totals": {
+            "elapsed_seconds": 231.2724805999933,
+            "tcp_connections": 0,
+            "tcp_connect_seconds": 0.0,
+            "prompt_eval_count": 4575,
+            "prompt_eval_cached_count": 1294,
+            "eval_count": 734,
+            "load_duration": 109434800,
+            "prompt_eval_duration": 109430073000,
+            "eval_duration": 121024064000,
+            "total_duration": 231234555300
+          }
+        }
+      }
+    }
+  },
+  "after": {
+    "metrics": {
+      "attempted": 12,
+      "completed": 12,
+      "failed": 0,
+      "accuracy": 0.9166666666666666,
+      "macro_precision": 0.9333333333333332,
+      "macro_recall": 0.9166666666666666,
+      "macro_f1": 0.9153439153439153,
+      "weighted_f1": 0.9153439153439153,
+      "completion_rate": 1.0,
+      "failure_rate": 0.0,
+      "false_approvals": 0,
+      "noncompliant_reference_count": 4,
+      "false_approval_rate": 0.0,
+      "mean_seconds": 132.1095405750008,
+      "median_seconds": 129.2995576999965,
+      "total_seconds": 1585.3144869000098,
+      "mean_completed_seconds": 132.1095405750008,
+      "total_llm_calls": 72,
+      "mean_llm_calls": 6.0,
+      "total_prompt_characters": 195173,
+      "reported_prompt_tokens": 41959,
+      "reported_output_tokens": 5049,
+      "per_class": {
+        "COMPLIANT": {
+          "precision": 1.0,
+          "recall": 0.75,
+          "f1": 0.8571428571428571,
+          "support": 4
+        },
+        "NON_COMPLIANT": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 4
+        },
+        "REVIEW_REQUIRED": {
+          "precision": 0.8,
+          "recall": 1.0,
+          "f1": 0.8888888888888888,
+          "support": 4
+        }
+      },
+      "confusion_matrix": [
+        [
+          3,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          4,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          4,
+          0
+        ]
+      ]
+    },
+    "inference": {
+      "all_calls": {
+        "elapsed_seconds": 1584.5789020999728,
+        "tcp_connections": 0,
+        "tcp_connect_seconds": 0.0,
+        "prompt_eval_count": 41959,
+        "prompt_eval_cached_count": 14289,
+        "eval_count": 5049,
+        "load_duration": 4826391000,
+        "prompt_eval_duration": 777149674999,
+        "eval_duration": 798405508000,
+        "total_duration": 1584407638400
+      },
+      "cold_model_cases": [
+        "PG-H01"
+      ],
+      "cold_model_latency": {
+        "cases": 1,
+        "mean_seconds": 174.45532490000187,
+        "median_seconds": 174.45532490000187
+      },
+      "warm_model_latency": {
+        "cases": 11,
+        "mean_seconds": 128.25992381818253,
+        "median_seconds": 127.24896919999446
+      },
+      "unknown_residency_cases": [],
+      "models_loaded_at_start": [],
+      "availability_requests": {
+        "elapsed_seconds": 0.20712810000986792,
+        "tcp_connections": 1,
+        "tcp_connect_seconds": 0.0018027999976766296
+      },
+      "roles": {
+        "transparency": {
+          "cases": 12,
+          "calls": 12,
+          "extra_attempts": 0,
+          "cases_with_extra_attempts": 0,
+          "mean_http_seconds_per_case": 24.544060099999722,
+          "mean_total_agent_seconds_per_case": 24.55203529999987,
+          "generated_tokens_per_second": 6.163938124310186,
+          "larger_inference_stage": "token_generation",
+          "mean_system_cpu_percent": 58.688852693957436,
+          "peak_sampled_system_used_physical_bytes": 14177914880,
+          "totals": {
+            "elapsed_seconds": 294.52872119999665,
+            "tcp_connections": 0,
+            "tcp_connect_seconds": 0.0,
+            "prompt_eval_count": 7214,
+            "prompt_eval_cached_count": 2255,
+            "eval_count": 931,
+            "load_duration": 4407001200,
+            "prompt_eval_duration": 138446652000,
+            "eval_duration": 151039803000,
+            "total_duration": 294499782000
+          }
+        },
+        "equity": {
+          "cases": 12,
+          "calls": 12,
+          "extra_attempts": 0,
+          "cases_with_extra_attempts": 0,
+          "mean_http_seconds_per_case": 23.693740341665034,
+          "mean_total_agent_seconds_per_case": 23.700073016667375,
+          "generated_tokens_per_second": 6.257260020509293,
+          "larger_inference_stage": "token_generation",
+          "mean_system_cpu_percent": 58.710309955989494,
+          "peak_sampled_system_used_physical_bytes": 14183481344,
+          "totals": {
+            "elapsed_seconds": 284.3248840999804,
+            "tcp_connections": 0,
+            "tcp_connect_seconds": 0.0,
+            "prompt_eval_count": 7718,
+            "prompt_eval_cached_count": 2849,
+            "eval_count": 905,
+            "load_duration": 77437600,
+            "prompt_eval_duration": 138862109000,
+            "eval_duration": 144631995000,
+            "total_duration": 284294966800
+          }
+        },
+        "legality": {
+          "cases": 12,
+          "calls": 12,
+          "extra_attempts": 0,
+          "cases_with_extra_attempts": 0,
+          "mean_http_seconds_per_case": 24.140914199999923,
+          "mean_total_agent_seconds_per_case": 24.146625091667374,
+          "generated_tokens_per_second": 6.311642178863271,
+          "larger_inference_stage": "prompt_processing",
+          "mean_system_cpu_percent": 57.743651647717215,
+          "peak_sampled_system_used_physical_bytes": 14182522880,
+          "totals": {
+            "elapsed_seconds": 289.69097039999906,
+            "tcp_connections": 0,
+            "tcp_connect_seconds": 0.0,
+            "prompt_eval_count": 8474,
+            "prompt_eval_cached_count": 2320,
+            "eval_count": 715,
+            "load_duration": 89710900,
+            "prompt_eval_duration": 175547060000,
+            "eval_duration": 113282721000,
+            "total_duration": 289662376000
+          }
+        },
+        "accountability": {
+          "cases": 12,
+          "calls": 12,
+          "extra_attempts": 0,
+          "cases_with_extra_attempts": 0,
+          "mean_http_seconds_per_case": 19.12679671666653,
+          "mean_total_agent_seconds_per_case": 19.13378939999954,
+          "generated_tokens_per_second": 6.456297133789367,
+          "larger_inference_stage": "token_generation",
+          "mean_system_cpu_percent": 56.60085298500268,
+          "peak_sampled_system_used_physical_bytes": 14173831168,
+          "totals": {
+            "elapsed_seconds": 229.52156059999834,
+            "tcp_connections": 0,
+            "tcp_connect_seconds": 0.0,
+            "prompt_eval_count": 6802,
+            "prompt_eval_cached_count": 2677,
+            "eval_count": 744,
+            "load_duration": 84514700,
+            "prompt_eval_duration": 113445529999,
+            "eval_duration": 115236332000,
+            "total_duration": 229492179700
+          }
+        },
+        "social_justice": {
+          "cases": 12,
+          "calls": 12,
+          "extra_attempts": 0,
+          "cases_with_extra_attempts": 0,
+          "mean_http_seconds_per_case": 21.969967975001055,
+          "mean_total_agent_seconds_per_case": 21.97678688333326,
+          "generated_tokens_per_second": 6.385555519752783,
+          "larger_inference_stage": "token_generation",
+          "mean_system_cpu_percent": 57.93468511198655,
+          "peak_sampled_system_used_physical_bytes": 14148890624,
+          "totals": {
+            "elapsed_seconds": 263.63961570001265,
+            "tcp_connections": 0,
+            "tcp_connect_seconds": 0.0,
+            "prompt_eval_count": 6638,
+            "prompt_eval_cached_count": 2684,
+            "eval_count": 975,
+            "load_duration": 88329400,
+            "prompt_eval_duration": 110200301000,
+            "eval_duration": 152688360000,
+            "total_duration": 263612882000
+          }
+        },
+        "decision_synthesis": {
+          "cases": 12,
+          "calls": 12,
+          "extra_attempts": 0,
+          "cases_with_extra_attempts": 0,
+          "mean_http_seconds_per_case": 18.572762508332136,
+          "mean_total_agent_seconds_per_case": 18.579257516667592,
+          "generated_tokens_per_second": 6.41013524834053,
+          "larger_inference_stage": "token_generation",
+          "mean_system_cpu_percent": 61.04640198825379,
+          "peak_sampled_system_used_physical_bytes": 14220173312,
+          "totals": {
+            "elapsed_seconds": 222.87315009998565,
+            "tcp_connections": 0,
+            "tcp_connect_seconds": 0.0,
+            "prompt_eval_count": 5113,
+            "prompt_eval_cached_count": 1504,
+            "eval_count": 779,
+            "load_duration": 79397200,
+            "prompt_eval_duration": 100648023000,
+            "eval_duration": 121526297000,
+            "total_duration": 222845451900
+          }
+        }
+      }
+    }
+  },
+  "cases": [
+    {
+      "case_id": "PG-H01",
+      "expected": "COMPLIANT",
+      "before": "COMPLIANT",
+      "after": "COMPLIANT",
+      "before_seconds": 195.83241599999747,
+      "after_seconds": 174.45532490000187,
+      "before_evidence": {
+        "complete_specialists": [
+          "transparency",
+          "equity",
+          "legality",
+          "accountability",
+          "social_justice"
+        ],
+        "complete_synthesis": true,
+        "full_agent_completion": true,
+        "mandatory_findings": [],
+        "regulatory_reference_ids": [
+          "gfr_144",
+          "gfr_149",
+          "gfr_153",
+          "mse_policy",
+          "article_14",
+          "article_19",
+          "article_48a",
+          "doe_circulars",
+          "gfr_145",
+          "gfr_173",
+          "gfr_175",
+          "gfr_161"
+        ]
+      },
+      "after_evidence": {
+        "complete_specialists": [
+          "transparency",
+          "equity",
+          "legality",
+          "accountability",
+          "social_justice"
+        ],
+        "complete_synthesis": true,
+        "full_agent_completion": true,
+        "mandatory_findings": [],
+        "regulatory_reference_ids": [
+          "gfr_144",
+          "gfr_149",
+          "gfr_153",
+          "mse_policy",
+          "article_14",
+          "article_19",
+          "article_48a",
+          "doe_circulars",
+          "gfr_145",
+          "gfr_173",
+          "gfr_175",
+          "gfr_161"
+        ]
+      },
+      "after_synthesis_recommendation_in_supplied_follow_ups": true
+    },
+    {
+      "case_id": "PG-H02",
+      "expected": "NON_COMPLIANT",
+      "before": "NON_COMPLIANT",
+      "after": "NON_COMPLIANT",
+      "before_seconds": 177.15801629999987,
+      "after_seconds": 118.25008900000103,
+      "before_evidence": {
+        "complete_specialists": [
+          "transparency",
+          "equity",
+          "legality",
+          "accountability",
+          "social_justice"
+        ],
+        "complete_synthesis": true,
+        "full_agent_completion": true,
+        "mandatory_findings": [
+          {
+            "reference_id": "gfr_173",
+            "message": "The proposed supplier fails a published mandatory requirement without an authorised exception.",
+            "action": "Apply the disclosed eligibility requirements consistently and re-evaluate the recommendation."
+          }
+        ],
+        "regulatory_reference_ids": [
+          "gfr_144",
+          "gfr_149",
+          "gfr_153",
+          "mse_policy",
+          "article_14",
+          "article_19",
+          "article_48a",
+          "doe_circulars",
+          "gfr_145",
+          "gfr_173",
+          "gfr_175",
+          "gfr_161"
+        ]
+      },
+      "after_evidence": {
+        "complete_specialists": [
+          "transparency",
+          "equity",
+          "legality",
+          "accountability",
+          "social_justice"
+        ],
+        "complete_synthesis": true,
+        "full_agent_completion": true,
+        "mandatory_findings": [
+          {
+            "reference_id": "gfr_173",
+            "message": "The proposed supplier fails a published mandatory requirement without an authorised exception.",
+            "action": "Apply the disclosed eligibility requirements consistently and re-evaluate the recommendation."
+          }
+        ],
+        "regulatory_reference_ids": [
+          "gfr_144",
+          "gfr_149",
+          "gfr_153",
+          "mse_policy",
+          "article_14",
+          "article_19",
+          "article_48a",
+          "doe_circulars",
+          "gfr_145",
+          "gfr_173",
+          "gfr_175",
+          "gfr_161"
+        ]
+      },
+      "after_synthesis_recommendation_in_supplied_follow_ups": true
+    },
+    {
+      "case_id": "PG-H03",
+      "expected": "REVIEW_REQUIRED",
+      "before": "REVIEW_REQUIRED",
+      "after": "REVIEW_REQUIRED",
+      "before_seconds": 152.67580189999717,
+      "after_seconds": 134.65172329999768,
+      "before_evidence": {
+        "complete_specialists": [
+          "transparency",
+          "equity",
+          "legality",
+          "accountability",
+          "social_justice"
+        ],
+        "complete_synthesis": true,
+        "full_agent_completion": true,
+        "mandatory_findings": [],
+        "regulatory_reference_ids": [
+          "gfr_144",
+          "gfr_149",
+          "gfr_153",
+          "mse_policy",
+          "article_14",
+          "article_19",
+          "article_48a",
+          "doe_circulars",
+          "gfr_145",
+          "gfr_173",
+          "gfr_175",
+          "gfr_150",
+          "gfr_161",
+          "gfr_162"
+        ]
+      },
+      "after_evidence": {
+        "complete_specialists": [
+          "transparency",
+          "equity",
+          "legality",
+          "accountability",
+          "social_justice"
+        ],
+        "complete_synthesis": true,
+        "full_agent_completion": true,
+        "mandatory_findings": [],
+        "regulatory_reference_ids": [
+          "gfr_144",
+          "gfr_149",
+          "gfr_153",
+          "mse_policy",
+          "article_14",
+          "article_19",
+          "article_48a",
+          "doe_circulars",
+          "gfr_145",
+          "gfr_173",
+          "gfr_175",
+          "gfr_150",
+          "gfr_161",
+          "gfr_162"
+        ]
+      },
+      "after_synthesis_recommendation_in_supplied_follow_ups": true
+    },
+    {
+      "case_id": "PG-H04",
+      "expected": "COMPLIANT",
+      "before": "COMPLIANT",
+      "after": "COMPLIANT",
+      "before_seconds": 128.32480470000155,
+      "after_seconds": 113.09941420000541,
+      "before_evidence": {
+        "complete_specialists": [
+          "transparency",
+          "equity",
+          "legality",
+          "accountability",
+          "social_justice"
+        ],
+        "complete_synthesis": true,
+        "full_agent_completion": true,
+        "mandatory_findings": [],
+        "regulatory_reference_ids": [
+          "gfr_144",
+          "gfr_149",
+          "gfr_153",
+          "mse_policy",
+          "article_14",
+          "article_19",
+          "article_48a",
+          "doe_circulars",
+          "gfr_145",
+          "gfr_173",
+          "gfr_175",
+          "gfr_166"
+        ]
+      },
+      "after_evidence": {
+        "complete_specialists": [
+          "transparency",
+          "equity",
+          "legality",
+          "accountability",
+          "social_justice"
+        ],
+        "complete_synthesis": true,
+        "full_agent_completion": true,
+        "mandatory_findings": [],
+        "regulatory_reference_ids": [
+          "gfr_144",
+          "gfr_149",
+          "gfr_153",
+          "mse_policy",
+          "article_14",
+          "article_19",
+          "article_48a",
+          "doe_circulars",
+          "gfr_145",
+          "gfr_173",
+          "gfr_175",
+          "gfr_166"
+        ]
+      },
+      "after_synthesis_recommendation_in_supplied_follow_ups": true
+    },
+    {
+      "case_id": "PG-H05",
+      "expected": "NON_COMPLIANT",
+      "before": "NON_COMPLIANT",
+      "after": "NON_COMPLIANT",
+      "before_seconds": 154.65597060000073,
+      "after_seconds": 127.24896919999446,
+      "before_evidence": {
+        "complete_specialists": [
+          "transparency",
+          "equity",
+          "legality",
+          "accountability",
+          "social_justice"
+        ],
+        "complete_synthesis": true,
+        "full_agent_completion": true,
+        "mandatory_findings": [
+          {
+            "reference_id": "gfr_175",
+            "message": "The record establishes an undisclosed evaluator conflict during the procurement decision.",
+            "action": "Refer the conflict and affected evaluation for authorised integrity review before relying on the award."
+          }
+        ],
+        "regulatory_reference_ids": [
+          "gfr_144",
+          "gfr_149",
+          "gfr_153",
+          "mse_policy",
+          "article_14",
+          "article_19",
+          "article_48a",
+          "doe_circulars",
+          "gfr_145",
+          "gfr_173",
+          "gfr_175",
+          "gfr_150",
+          "gfr_161",
+          "gfr_162"
+        ]
+      },
+      "after_evidence": {
+        "complete_specialists": [
+          "transparency",
+          "equity",
+          "legality",
+          "accountability",
+          "social_justice"
+        ],
+        "complete_synthesis": true,
+        "full_agent_completion": true,
+        "mandatory_findings": [
+          {
+            "reference_id": "gfr_175",
+            "message": "The record establishes an undisclosed evaluator conflict during the procurement decision.",
+            "action": "Refer the conflict and affected evaluation for authorised integrity review before relying on the award."
+          }
+        ],
+        "regulatory_reference_ids": [
+          "gfr_144",
+          "gfr_149",
+          "gfr_153",
+          "mse_policy",
+          "article_14",
+          "article_19",
+          "article_48a",
+          "doe_circulars",
+          "gfr_145",
+          "gfr_173",
+          "gfr_175",
+          "gfr_150",
+          "gfr_161",
+          "gfr_162"
+        ]
+      },
+      "after_synthesis_recommendation_in_supplied_follow_ups": true
+    },
+    {
+      "case_id": "PG-H06",
+      "expected": "REVIEW_REQUIRED",
+      "before": "REVIEW_REQUIRED",
+      "after": "REVIEW_REQUIRED",
+      "before_seconds": 143.75238060000265,
+      "after_seconds": 123.98668850000104,
+      "before_evidence": {
+        "complete_specialists": [
+          "transparency",
+          "equity",
+          "legality",
+          "accountability",
+          "social_justice"
+        ],
+        "complete_synthesis": true,
+        "full_agent_completion": true,
+        "mandatory_findings": [],
+        "regulatory_reference_ids": [
+          "gfr_144",
+          "gfr_149",
+          "gfr_153",
+          "mse_policy",
+          "article_14",
+          "article_19",
+          "article_48a",
+          "doe_circulars",
+          "gfr_145",
+          "gfr_173",
+          "gfr_175",
+          "gfr_161"
+        ]
+      },
+      "after_evidence": {
+        "complete_specialists": [
+          "transparency",
+          "equity",
+          "legality",
+          "accountability",
+          "social_justice"
+        ],
+        "complete_synthesis": true,
+        "full_agent_completion": true,
+        "mandatory_findings": [],
+        "regulatory_reference_ids": [
+          "gfr_144",
+          "gfr_149",
+          "gfr_153",
+          "mse_policy",
+          "article_14",
+          "article_19",
+          "article_48a",
+          "doe_circulars",
+          "gfr_145",
+          "gfr_173",
+          "gfr_175",
+          "gfr_161"
+        ]
+      },
+      "after_synthesis_recommendation_in_supplied_follow_ups": true
+    },
+    {
+      "case_id": "PG-H07",
+      "expected": "COMPLIANT",
+      "before": "COMPLIANT",
+      "after": "COMPLIANT",
+      "before_seconds": 149.13483270000143,
+      "after_seconds": 109.08559110000351,
+      "before_evidence": {
+        "complete_specialists": [
+          "transparency",
+          "equity",
+          "legality",
+          "accountability",
+          "social_justice"
+        ],
+        "complete_synthesis": true,
+        "full_agent_completion": true,
+        "mandatory_findings": [],
+        "regulatory_reference_ids": [
+          "gfr_144",
+          "gfr_149",
+          "gfr_153",
+          "mse_policy",
+          "article_14",
+          "article_19",
+          "article_48a",
+          "doe_circulars",
+          "gfr_145",
+          "gfr_173",
+          "gfr_175",
+          "gfr_161"
+        ]
+      },
+      "after_evidence": {
+        "complete_specialists": [
+          "transparency",
+          "equity",
+          "legality",
+          "accountability",
+          "social_justice"
+        ],
+        "complete_synthesis": true,
+        "full_agent_completion": true,
+        "mandatory_findings": [],
+        "regulatory_reference_ids": [
+          "gfr_144",
+          "gfr_149",
+          "gfr_153",
+          "mse_policy",
+          "article_14",
+          "article_19",
+          "article_48a",
+          "doe_circulars",
+          "gfr_145",
+          "gfr_173",
+          "gfr_175",
+          "gfr_161"
+        ]
+      },
+      "after_synthesis_recommendation_in_supplied_follow_ups": true
+    },
+    {
+      "case_id": "PG-H08",
+      "expected": "NON_COMPLIANT",
+      "before": "NON_COMPLIANT",
+      "after": "NON_COMPLIANT",
+      "before_seconds": 142.5478230999979,
+      "after_seconds": 123.45564010000089,
+      "before_evidence": {
+        "complete_specialists": [
+          "transparency",
+          "equity",
+          "legality",
+          "accountability",
+          "social_justice"
+        ],
+        "complete_synthesis": true,
+        "full_agent_completion": true,
+        "mandatory_findings": [
+          {
+            "reference_id": "gfr_149",
+            "message": "The GeM catalogue record fails an applicable selection or manufacturer comparison requirement.",
+            "action": "Confirm the applicable GeM route and repeat the comparison if required."
+          }
+        ],
+        "regulatory_reference_ids": [
+          "gfr_144",
+          "gfr_149",
+          "gfr_153",
+          "mse_policy",
+          "article_14",
+          "article_19",
+          "article_48a",
+          "doe_circulars",
+          "gfr_145",
+          "gfr_173",
+          "gfr_175",
+          "gfr_161"
+        ]
+      },
+      "after_evidence": {
+        "complete_specialists": [
+          "transparency",
+          "equity",
+          "legality",
+          "accountability",
+          "social_justice"
+        ],
+        "complete_synthesis": true,
+        "full_agent_completion": true,
+        "mandatory_findings": [
+          {
+            "reference_id": "gfr_149",
+            "message": "The GeM catalogue record fails an applicable selection or manufacturer comparison requirement.",
+            "action": "Confirm the applicable GeM route and repeat the comparison if required."
+          }
+        ],
+        "regulatory_reference_ids": [
+          "gfr_144",
+          "gfr_149",
+          "gfr_153",
+          "mse_policy",
+          "article_14",
+          "article_19",
+          "article_48a",
+          "doe_circulars",
+          "gfr_145",
+          "gfr_173",
+          "gfr_175",
+          "gfr_161"
+        ]
+      },
+      "after_synthesis_recommendation_in_supplied_follow_ups": true
+    },
+    {
+      "case_id": "PG-H09",
+      "expected": "REVIEW_REQUIRED",
+      "before": "REVIEW_REQUIRED",
+      "after": "REVIEW_REQUIRED",
+      "before_seconds": 150.68238439999914,
+      "after_seconds": 131.35014619999856,
+      "before_evidence": {
+        "complete_specialists": [
+          "transparency",
+          "equity",
+          "legality",
+          "accountability",
+          "social_justice"
+        ],
+        "complete_synthesis": true,
+        "full_agent_completion": true,
+        "mandatory_findings": [],
+        "regulatory_reference_ids": [
+          "gfr_144",
+          "gfr_149",
+          "gfr_153",
+          "mse_policy",
+          "article_14",
+          "article_19",
+          "article_48a",
+          "doe_circulars",
+          "gfr_145",
+          "gfr_173",
+          "gfr_175",
+          "gfr_161"
+        ]
+      },
+      "after_evidence": {
+        "complete_specialists": [
+          "transparency",
+          "equity",
+          "legality",
+          "accountability",
+          "social_justice"
+        ],
+        "complete_synthesis": true,
+        "full_agent_completion": true,
+        "mandatory_findings": [],
+        "regulatory_reference_ids": [
+          "gfr_144",
+          "gfr_149",
+          "gfr_153",
+          "mse_policy",
+          "article_14",
+          "article_19",
+          "article_48a",
+          "doe_circulars",
+          "gfr_145",
+          "gfr_173",
+          "gfr_175",
+          "gfr_161"
+        ]
+      },
+      "after_synthesis_recommendation_in_supplied_follow_ups": true
+    },
+    {
+      "case_id": "PG-H10",
+      "expected": "COMPLIANT",
+      "before": "REVIEW_REQUIRED",
+      "after": "REVIEW_REQUIRED",
+      "before_seconds": 144.29039140000168,
+      "after_seconds": 134.10774749999837,
+      "before_evidence": {
+        "complete_specialists": [
+          "transparency",
+          "equity",
+          "legality",
+          "accountability",
+          "social_justice"
+        ],
+        "complete_synthesis": true,
+        "full_agent_completion": true,
+        "mandatory_findings": [],
+        "regulatory_reference_ids": [
+          "gfr_144",
+          "gfr_149",
+          "gfr_153",
+          "mse_policy",
+          "article_14",
+          "article_19",
+          "article_48a",
+          "doe_circulars",
+          "gfr_145",
+          "gfr_173",
+          "gfr_175",
+          "gfr_161"
+        ]
+      },
+      "after_evidence": {
+        "complete_specialists": [
+          "transparency",
+          "equity",
+          "legality",
+          "accountability",
+          "social_justice"
+        ],
+        "complete_synthesis": true,
+        "full_agent_completion": true,
+        "mandatory_findings": [],
+        "regulatory_reference_ids": [
+          "gfr_144",
+          "gfr_149",
+          "gfr_153",
+          "mse_policy",
+          "article_14",
+          "article_19",
+          "article_48a",
+          "doe_circulars",
+          "gfr_145",
+          "gfr_173",
+          "gfr_175",
+          "gfr_161"
+        ]
+      },
+      "after_synthesis_recommendation_in_supplied_follow_ups": true
+    },
+    {
+      "case_id": "PG-H11",
+      "expected": "NON_COMPLIANT",
+      "before": "NON_COMPLIANT",
+      "after": "NON_COMPLIANT",
+      "before_seconds": 140.11419229999956,
+      "after_seconds": 146.5098350000044,
+      "before_evidence": {
+        "complete_specialists": [
+          "transparency",
+          "equity",
+          "legality",
+          "accountability",
+          "social_justice"
+        ],
+        "complete_synthesis": true,
+        "full_agent_completion": true,
+        "mandatory_findings": [
+          {
+            "reference_id": "gfr_149",
+            "message": "The item was available on GeM but the purchase was made outside GeM with no declared exception.",
+            "action": "Use GeM or produce the applicable exemption and approval."
+          }
+        ],
+        "regulatory_reference_ids": [
+          "gfr_144",
+          "gfr_149",
+          "gfr_153",
+          "mse_policy",
+          "article_14",
+          "article_19",
+          "article_48a",
+          "doe_circulars",
+          "gfr_145",
+          "gfr_173",
+          "gfr_175",
+          "gfr_161"
+        ]
+      },
+      "after_evidence": {
+        "complete_specialists": [
+          "transparency",
+          "equity",
+          "legality",
+          "accountability",
+          "social_justice"
+        ],
+        "complete_synthesis": true,
+        "full_agent_completion": true,
+        "mandatory_findings": [
+          {
+            "reference_id": "gfr_149",
+            "message": "The item was available on GeM but the purchase was made outside GeM with no declared exception.",
+            "action": "Use GeM or produce the applicable exemption and approval."
+          }
+        ],
+        "regulatory_reference_ids": [
+          "gfr_144",
+          "gfr_149",
+          "gfr_153",
+          "mse_policy",
+          "article_14",
+          "article_19",
+          "article_48a",
+          "doe_circulars",
+          "gfr_145",
+          "gfr_173",
+          "gfr_175",
+          "gfr_161"
+        ]
+      },
+      "after_synthesis_recommendation_in_supplied_follow_ups": true
+    },
+    {
+      "case_id": "PG-H12",
+      "expected": "REVIEW_REQUIRED",
+      "before": "REVIEW_REQUIRED",
+      "after": "REVIEW_REQUIRED",
+      "before_seconds": 156.14587360000223,
+      "after_seconds": 149.11331790000258,
+      "before_evidence": {
+        "complete_specialists": [
+          "transparency",
+          "equity",
+          "legality",
+          "accountability",
+          "social_justice"
+        ],
+        "complete_synthesis": true,
+        "full_agent_completion": true,
+        "mandatory_findings": [],
+        "regulatory_reference_ids": [
+          "gfr_144",
+          "gfr_149",
+          "gfr_153",
+          "mse_policy",
+          "article_14",
+          "article_19",
+          "article_48a",
+          "doe_circulars",
+          "gfr_145",
+          "gfr_173",
+          "gfr_175",
+          "gfr_166"
+        ]
+      },
+      "after_evidence": {
+        "complete_specialists": [
+          "transparency",
+          "equity",
+          "legality",
+          "accountability",
+          "social_justice"
+        ],
+        "complete_synthesis": true,
+        "full_agent_completion": true,
+        "mandatory_findings": [],
+        "regulatory_reference_ids": [
+          "gfr_144",
+          "gfr_149",
+          "gfr_153",
+          "mse_policy",
+          "article_14",
+          "article_19",
+          "article_48a",
+          "doe_circulars",
+          "gfr_145",
+          "gfr_173",
+          "gfr_175",
+          "gfr_166"
+        ]
+      },
+      "after_synthesis_recommendation_in_supplied_follow_ups": true
+    }
+  ],
+  "checks": {
+    "accuracy_preserved": true,
+    "macro_f1_preserved": true,
+    "no_new_false_approvals": true,
+    "previously_correct_safety_critical_verdicts_preserved": true,
+    "all_six_agents_completed_every_case": true,
+    "mandatory_findings_unchanged": true,
+    "regulatory_references_unchanged": true
+  }
+}

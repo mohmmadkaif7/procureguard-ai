@@ -123,6 +123,7 @@ def main():
         labels_path = DATASET / {
             "pilot": "pilot_reference_labels.csv", "reduced": "reduced/reference_labels.csv",
             "optimization": "optimization/reference_labels.csv",
+            "phase2-provisional": "phase-2/reference_labels.csv",
         }[args.phase]
     if args.phase == "reduced":
         validate_selection()
@@ -131,7 +132,8 @@ def main():
         row["review_status"] != "INDEPENDENTLY_REVIEWED" for row in labels.values()
     ):
         parser.error("All benchmark rows require review_status=INDEPENDENTLY_REVIEWED.")
-    if len(cases) != {"pilot": 3, "benchmark": 30, "reduced": 15, "optimization": 12}[args.phase]:
+    if len(cases) != {"pilot": 3, "benchmark": 30, "reduced": 15, "optimization": 12,
+                      "phase2-provisional": 6}[args.phase]:
         parser.error(f"Unexpected input count for {args.phase}.")
     if args.phase != "benchmark" and Counter(
         row["expected_classification"] for row in labels.values()
@@ -171,13 +173,13 @@ def main():
         if args.phase == "reduced":
             signature["selection_sha256"] = file_hash(REDUCED / "selection.json")
             signature["reference_review_status"] = "PROVISIONAL"
-        if args.phase == "optimization":
+        if args.phase in {"optimization", "phase2-provisional"}:
             freeze_path = cases_path.parent / "freeze.json"
             frozen = json.loads(freeze_path.read_text(encoding="utf-8"))
             if frozen["case_sha256"] != signature["case_sha256"] or frozen["label_sha256"] != signature["label_sha256"]:
-                parser.error("The optimization inputs do not match the frozen holdout.")
+                parser.error("The evaluation inputs do not match the frozen holdout.")
             if any(row["review_status"] != "PROVISIONAL" for row in labels.values()):
-                parser.error("Optimization labels must preserve their provisional status.")
+                parser.error("Frozen holdout labels must preserve their provisional status.")
             signature["freeze_sha256"] = file_hash(freeze_path)
             signature["reference_review_status"] = "PROVISIONAL"
         if args.resume:

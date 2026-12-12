@@ -25,9 +25,26 @@ AGENT_LABELS = {
 class EvidenceCheck:
     violations: list[RuleFinding] = field(default_factory=list)
     missing: list[str] = field(default_factory=list)
+    route_gaps: list[str] = field(default_factory=list)
 
     def violation(self, reference_id: str, message: str, action: str) -> None:
         self.violations.append(RuleFinding(reference_id=reference_id, message=message, action=action))
+
+    def route_gap(self, message: str) -> None:
+        self.missing.append(message)
+        self.route_gaps.append(message)
+
+    def additional_route_concerns(self, opinion: AgentOpinion) -> tuple[str, str]:
+        risk = opinion.risk
+        missing = opinion.missing_information
+        for issue in self.violations:
+            text = f"{issue.reference_id}: {issue.message}"
+            if risk == text or risk.startswith(text + " "):
+                risk = risk[len(text):].lstrip()
+        for gap in self.route_gaps:
+            if missing == gap or missing.startswith(gap + " "):
+                missing = missing[len(gap):].lstrip()
+        return risk, missing
 
 
 def check_evidence(case: ProcurementCase) -> EvidenceCheck:
@@ -46,10 +63,10 @@ def check_evidence(case: ProcurementCase) -> EvidenceCheck:
         check.missing.append("List the tender, evaluation and approval records available for review.")
 
     if case.scope != "central_goods_standard":
-        check.missing.append("Confirm applicable rules manually. Automated checks cover standard domestic Central Government goods only.")
+        check.route_gap("Confirm applicable rules manually. Automated checks cover standard domestic Central Government goods only.")
         return check
     if not case.publication_date or case.publication_date < THRESHOLD_AMENDMENT:
-        check.missing.append("Establish the rules in force at the start date before applying the current thresholds.")
+        check.route_gap("Establish the rules in force at the start date before applying the current thresholds.")
         return check
 
     record = RecordText.from_case(case)
@@ -61,21 +78,21 @@ def check_evidence(case: ProcurementCase) -> EvidenceCheck:
         if case.exception_claimed is True or (
             case.estimated_value > STANDARD_TENDER_LIMIT and case.exception_claimed is None
         ):
-            check.missing.append("Verify the invoked or possible limited-tender exception under Rule 162(iii).")
+            check.route_gap("Verify the invoked or possible limited-tender exception under Rule 162(iii).")
         elif case.estimated_value > STANDARD_TENDER_LIMIT:
             check.violation(
                 "gfr_162", "Limited tender exceeds ₹50 lakh and the record declares no exception.",
                 "Use the applicable competitive route or document an admissible Rule 162(iii) exception.",
             )
         if case.registered_suppliers_invited is None:
-            check.missing.append("Provide the number of registered suppliers invited to the limited tender.")
+            check.route_gap("Provide the number of registered suppliers invited to the limited tender.")
         elif case.registered_suppliers_invited <= 3 and case.exception_claimed is False:
             check.violation(
                 "gfr_162", "The record shows three or fewer registered suppliers were invited.",
                 "Invite more than three registered suppliers or send the case for exception review.",
             )
         elif case.registered_suppliers_invited <= 3:
-            check.missing.append("Verify the basis for inviting three or fewer registered suppliers.")
+            check.route_gap("Verify the basis for inviting three or fewer registered suppliers.")
     elif method == ProcurementMethod.SINGLE_SOURCE:
         if case.exception_claimed is False:
             check.violation(
@@ -83,16 +100,16 @@ def check_evidence(case: ProcurementCase) -> EvidenceCheck:
                 "Use a competitive route or document a supported Rule 166 ground and required approvals.",
             )
         elif not single_source_supported(facts, record):
-            check.missing.append("Verify the Rule 166 ground, supporting records, and competent authority approval.")
+            check.route_gap("Verify the Rule 166 ground, supporting records, and competent authority approval.")
     elif case.exception_claimed is True:
-        check.missing.append("Verify the claimed procurement exception and its supporting approval.")
+        check.route_gap("Verify the claimed procurement exception and its supporting approval.")
     elif case.gem_used is False and case.estimated_value >= STANDARD_TENDER_LIMIT:
         if not case.bid_submission_deadline or not case.bid_documents_available_date:
-            check.missing.append("Provide the bid submission deadline and the date bidding documents became available.")
+            check.route_gap("Provide the bid submission deadline and the date bidding documents became available.")
         else:
             start = max(case.publication_date, case.bid_documents_available_date)
             if (case.bid_submission_deadline - start).days < 21:
-                check.missing.append("Review the shorter bid window against the ordinary three-week period in Rule 161(vi).")
+                check.route_gap("Review the shorter bid window against the ordinary three-week period in Rule 161(vi).")
 
     portal_notice_required = method == ProcurementMethod.LIMITED_TENDER or (
         method == ProcurementMethod.OPEN_TENDER and case.gem_used is False
@@ -106,7 +123,7 @@ def check_evidence(case: ProcurementCase) -> EvidenceCheck:
                 "Verify publication on GeM and GeM-CPPP before proceeding.",
             )
         elif case.portal_notice_published is not True:
-            check.missing.append("Verify publication on GeM and GeM-CPPP.")
+            check.route_gap("Verify publication on GeM and GeM-CPPP.")
     return check
 
 
@@ -160,8 +177,10 @@ def single_source_supported(facts: CaseEvidence, record: RecordText) -> bool:
 
 
 def check_gem(case: ProcurementCase, check: EvidenceCheck, facts: CaseEvidence, record: RecordText) -> None:
+    if case.gem_used is True and record.reports_conflicting_gem_award():
+        check.route_gap("Reconcile the declared GeM route with the cancellation and apparent off-platform order.")
     if case.gem_available is None or case.gem_used is None:
-        check.missing.append("Confirm GeM availability and whether the purchase was conducted on GeM.")
+        check.route_gap("Confirm GeM availability and whether the purchase was conducted on GeM.")
     elif case.gem_available and not case.gem_used:
         if case.exception_claimed is False:
             check.violation(
@@ -169,12 +188,12 @@ def check_gem(case: ProcurementCase, check: EvidenceCheck, facts: CaseEvidence, 
                 "Use GeM or produce the applicable exemption and approval.",
             )
         else:
-            check.missing.append("Verify a valid exemption for the off-GeM purchase.")
+            check.route_gap("Verify a valid exemption for the off-GeM purchase.")
     elif case.gem_used and case.gem_available is False:
-        check.missing.append("Reconcile the reported GeM purchase with the reported lack of GeM availability.")
+        check.route_gap("Reconcile the reported GeM purchase with the reported lack of GeM availability.")
     elif case.gem_used and case.estimated_value > GEM_CATALOGUE_LIMIT:
         if not case.gem_purchase_mode:
-            check.missing.append("Verify the GeM online bidding or reverse auction record.")
+            check.route_gap("Verify the GeM online bidding or reverse auction record.")
         elif case.gem_purchase_mode != "bid_or_auction":
             if case.exception_claimed is False:
                 check.violation(
@@ -182,20 +201,20 @@ def check_gem(case: ProcurementCase, check: EvidenceCheck, facts: CaseEvidence, 
                     "Validate the applicable route and conduct GeM bidding or reverse auction where required.",
                 )
             else:
-                check.missing.append("Verify the GeM purchasing route and any applicable exception.")
+                check.route_gap("Verify the GeM purchasing route and any applicable exception.")
     elif case.gem_used and case.gem_purchase_mode != "bid_or_auction":
         check_catalogue(case, check, facts, record)
 
 
 def check_catalogue(case: ProcurementCase, check: EvidenceCheck, facts: CaseEvidence, record: RecordText) -> None:
     if case.gem_purchase_mode is None:
-        check.missing.append("Identify the GeM catalogue, online bidding or reverse auction route.")
+        check.route_gap("Identify the GeM catalogue, online bidding or reverse auction route.")
         return
     comparison_required = case.estimated_value > GEM_DIRECT_LIMIT
     catalogue = facts.gem_catalogue
     if catalogue is None:
         if not record.catalogue_supported(comparison_required=comparison_required):
-            check.missing.append("Verify Rule 149 catalogue requirements, rate reasonableness and any required manufacturer comparison.")
+            check.route_gap("Verify Rule 149 catalogue requirements, rate reasonableness and any required manufacturer comparison.")
         return
 
     count = catalogue.qualifying_manufacturer_count
@@ -208,11 +227,11 @@ def check_catalogue(case: ProcurementCase, check: EvidenceCheck, facts: CaseEvid
                 "Confirm the applicable GeM route and repeat the comparison if required.",
             )
         else:
-            check.missing.append("Verify the GeM catalogue shortfall and applicability of any exception.")
+            check.route_gap("Verify the GeM catalogue shortfall and applicability of any exception.")
     elif not (catalogue.requirements_met is True and catalogue.rates_certified_reasonable is True
               and (not comparison_required or (count is not None and count >= 3
                                                and catalogue.lowest_qualifying_selected is True))):
-        check.missing.append("Verify the qualifying catalogue offers, rate reasonableness and recorded selection.")
+        check.route_gap("Verify the qualifying catalogue offers, rate reasonableness and recorded selection.")
 
 
 def build_verdict(
@@ -223,10 +242,13 @@ def build_verdict(
     recommendations = [issue.action for issue in evidence.violations]
     for agent, opinion in opinions.items():
         label = AGENT_LABELS[agent]
-        if opinion.missing_information:
-            missing.append(f"{label}: {opinion.missing_information}")
-        if opinion.risk:
-            risks.append(f"{label}: {opinion.risk}")
+        risk, gap = opinion.risk, opinion.missing_information
+        if agent == "legality":
+            risk, gap = evidence.additional_route_concerns(opinion)
+        if gap:
+            missing.append(f"{label}: {gap}")
+        if risk:
+            risks.append(f"{label}: {risk}")
         if opinion.stance == "review" and not (opinion.risk or opinion.missing_information):
             risks.append(f"{label}: {opinion.evidence}")
         if opinion.stance == "review" or opinion.risk or opinion.missing_information:
